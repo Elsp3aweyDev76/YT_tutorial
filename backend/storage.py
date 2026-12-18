@@ -28,6 +28,7 @@ class Video(Base):
     __tablename__ = "videos"
 
     id = Column(String(36), primary_key=True)
+    owner_id = Column(String(255), index=True, nullable=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, default="", nullable=False)
     category = Column(String(100), default="برمجة وتقنية", nullable=False)

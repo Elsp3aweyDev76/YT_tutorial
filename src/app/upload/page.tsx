@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import {
   Upload,
   Film,
@@ -44,6 +45,7 @@ function formatDuration(seconds: number) {
 
 export default function UploadPage() {
   const router = useRouter();
+  const { getToken, isSignedIn, isLoaded } = useAuth();
 
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
@@ -186,11 +188,22 @@ export default function UploadPage() {
     }, 180);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setIsLocalFallback(false);
     setCreatedVideoId(null);
+
+    if (!isLoaded) {
+      setErrorMessage("جاري التحقق من حالة الجلسة، حاول مرة أخرى.");
+      return;
+    }
+
+    if (!isSignedIn) {
+      setStatus("error");
+      setErrorMessage("يجب تسجيل الدخول عبر Clerk أولاً لرفع الفيديوهات.");
+      return;
+    }
 
     if (!videoFile) {
       setErrorMessage("اختر ملف فيديو أولاً قبل بدء الرفع.");
@@ -201,6 +214,19 @@ export default function UploadPage() {
       return;
     }
 
+    let token: string | null = null;
+    try {
+      token = await getToken();
+    } catch {
+      token = null;
+    }
+
+    if (!token) {
+      setStatus("error");
+      setErrorMessage("تعذر الحصول على توكن المصادقة، أعد تسجيل الدخول.");
+      return;
+    }
+
     clearSimulatedTimer();
     xhrRef.current?.abort();
 
@@ -208,12 +234,15 @@ export default function UploadPage() {
     setProgress(0);
 
     const formData = new FormData();
-    formData.append("video", videoFile);
+    formData.append("file", videoFile);
     if (thumbnailFile) formData.append("thumbnail", thumbnailFile);
     formData.append("title", title.trim());
     formData.append("description", description.trim());
     formData.append("category", category);
     formData.append("visibility", visibility);
+
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+    const uploadEndpoint = `${apiBase}/api/videos/upload`;
 
     const xhr = new XMLHttpRequest();
     xhrRef.current = xhr;
@@ -244,6 +273,8 @@ export default function UploadPage() {
       try {
         const parsed = JSON.parse(xhr.responseText);
         if (typeof parsed?.error === "string") serverError = parsed.error;
+        else if (typeof parsed?.detail === "string")
+          serverError = parsed.detail;
       } catch {
         // تجاهل خطأ تحليل JSON
       }
@@ -265,7 +296,8 @@ export default function UploadPage() {
       clearSimulatedTimer();
     };
 
-    xhr.open("POST", "/api/videos/upload");
+    xhr.open("POST", uploadEndpoint);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.send(formData);
   };
 

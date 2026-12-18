@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -37,7 +37,9 @@ export default function RootLayout({
                 <Sidebar />
               </Suspense>
               <SidebarInset className="min-w-0 flex-1 bg-zinc-950">
-                <Navbar />
+                <Suspense fallback={null}>
+                  <Navbar />
+                </Suspense>
                 <div className="min-w-0 flex-1 bg-zinc-950">{children}</div>
               </SidebarInset>
             </div>

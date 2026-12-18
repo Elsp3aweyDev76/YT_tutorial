@@ -40,6 +40,13 @@ The content is organized as follows:
 </file_summary>
 
 <directory_structure>
+backend/
+  Dockerfile
+  Dockerfile.worker
+  main.py
+  requirements.txt
+  storage.py
+  worker.py
 public/
   file.svg
   globe.svg
@@ -48,8 +55,15 @@ public/
   window.svg
 src/
   app/
+    api/
+      videos/
+        upload/
+          routs.ts
     sign-in/
       [[...sign-in]]/
+        page.tsx
+    sign-up/
+      [[...sign-up]]/
         page.tsx
     upload/
       page.tsx
@@ -73,6 +87,8 @@ src/
     Navbar.tsx
     Sidebar.tsx
     WatchClient.tsx
+  data/
+    videos.ts
   hooks/
     use-mobile.ts
   lib/
@@ -84,8 +100,9 @@ src/
 AGENTS.md
 components.json
 docker-compose.yml
-Dockerfile
+Dockerfile.worker
 eslint.config.mjs
+next.config.ts
 package.json
 README.md
 tsconfig.json
@@ -93,6 +110,616 @@ tsconfig.json
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="backend/Dockerfile">
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+</file>
+
+<file path="backend/Dockerfile.worker">
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+CMD ["python", "worker.py"]
+</file>
+
+<file path="backend/main.py">
+import json
+import uuid
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Depends, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from redis import Redis
+from sqlalchemy.orm import Session
+
+from storage import (
+    Base,
+    QUEUE_NAME,
+    S3_BUCKET_NAME,
+    SessionLocal,
+    Video,
+    engine,
+    ensure_bucket,
+    get_s3_client,
+)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+app = FastAPI(title="StreamTube API", version="0.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/videos")
+def list_videos(q: str | None = None, db: Session = Depends(get_db)):
+    query = db.query(Video)
+    if q:
+        query = query.filter(Video.title.ilike(f"%{q.strip()}%"))
+    return query.order_by(Video.created_at.desc()).all()
+
+
+@app.post("/api/videos/upload", status_code=201)
+async def upload_video(
+    file: UploadFile = File(...),
+    title: str = Form(...),
+    description: str = Form(""),
+    category: str = Form("برمجة وتقنية"),
+    visibility: str = Form("public"),
+    db: Session = Depends(get_db),
+):
+    if not file.content_type or not file.content_type.startswith("video/"):
+        raise HTTPException(status_code=415, detail="نوع ملف الفيديو غير مدعوم.")
+
+    video_id = str(uuid.uuid4())
+    ext = (file.filename or "source.mp4").rsplit(".", 1)[-1].lower()
+    source_key = f"raw/{video_id}/source.{ext}"
+
+    ensure_bucket()
+    s3 = get_s3_client()
+    s3.put_object(
+        Bucket=S3_BUCKET_NAME,
+        Key=source_key,
+        Body=await file.read(),
+        ContentType=file.content_type,
+    )
+
+    record = Video(
+        id=video_id,
+        title=title.strip(),
+        description=description.strip(),
+        category=category.strip() or "برمجة وتقنية",
+        visibility="unlisted" if visibility == "unlisted" else "public",
+        status="processing",
+        source_key=source_key,
+    )
+    db.add(record)
+    db.commit()
+
+    redis_client = Redis.from_url(
+        REDIS_URL := __import__("storage").REDIS_URL, decode_responses=True
+    )
+    redis_client.rpush(
+        QUEUE_NAME, json.dumps({"video_id": video_id, "source_key": source_key})
+    )
+
+    return {"id": video_id, "status": "processing", "source_key": source_key}
+</file>
+
+<file path="backend/requirements.txt">
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic-settings==2.7.1
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3
+redis==5.2.1
+boto3==1.35.93
+python-multipart==0.0.20
+</file>
+
+<file path="backend/storage.py">
+import os
+import boto3
+from botocore.client import Config
+from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, func
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://yt_admin:yt_secret_pass@postgres:5432/yt_platform",
+)
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
+QUEUE_NAME = "video_transcode_jobs"
+
+S3_ENDPOINT_URL = os.getenv("S3_ENDPOINT_URL", "http://rustfs:9000")
+S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY", "rustfsadmin")
+S3_SECRET_KEY = os.getenv("S3_SECRET_KEY", "rustfssecret")
+S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME", "videos")
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+
+class Video(Base):
+    __tablename__ = "videos"
+
+    id = Column(String(36), primary_key=True)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, default="", nullable=False)
+    category = Column(String(100), default="برمجة وتقنية", nullable=False)
+    visibility = Column(String(20), default="public", nullable=False)
+    status = Column(String(32), default="processing", nullable=False)
+    source_key = Column(String(512), nullable=False)
+    hls_manifest_key = Column(String(512), nullable=True)
+    views = Column(Integer, default=0, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+def get_s3_client():
+    return boto3.client(
+        "s3",
+        endpoint_url=S3_ENDPOINT_URL,
+        aws_access_key_id=S3_ACCESS_KEY,
+        aws_secret_access_key=S3_SECRET_KEY,
+        region_name="us-east-1",
+        config=Config(signature_version="s3v4"),
+    )
+
+
+def ensure_bucket():
+    s3 = get_s3_client()
+    buckets = [b["Name"] for b in s3.list_buckets().get("Buckets", [])]
+    if S3_BUCKET_NAME not in buckets:
+        s3.create_bucket(Bucket=S3_BUCKET_NAME)
+</file>
+
+<file path="backend/worker.py">
+import json
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from redis import Redis
+
+from storage import (
+    QUEUE_NAME,
+    REDIS_URL,
+    S3_BUCKET_NAME,
+    SessionLocal,
+    Video,
+    get_s3_client,
+)
+
+
+def process_job(video_id: str, source_key: str):
+    s3 = get_s3_client()
+    db = SessionLocal()
+    try:
+        video = db.query(Video).filter(Video.id == video_id).first()
+        if not video:
+            return
+
+        with tempfile.TemporaryDirectory(dir="/tmp/media") as tmp:
+            tmp_dir = Path(tmp)
+            source_file = tmp_dir / "source.mp4"
+            hls_dir = tmp_dir / "hls"
+            hls_dir.mkdir(parents=True, exist_ok=True)
+
+            s3.download_file(S3_BUCKET_NAME, source_key, str(source_file))
+
+            manifest = hls_dir / "master.m3u8"
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-i",
+                    str(source_file),
+                    "-c:v",
+                    "libx264",
+                    "-c:a",
+                    "aac",
+                    "-hls_time",
+                    "6",
+                    "-hls_playlist_type",
+                    "vod",
+                    "-hls_segment_filename",
+                    str(hls_dir / "segment_%03d.ts"),
+                    str(manifest),
+                ],
+                check=True,
+            )
+
+            prefix = f"hls/{video_id}"
+            for item in hls_dir.iterdir():
+                if item.is_file():
+                    key = f"{prefix}/{item.name}"
+                    content_type = (
+                        "application/vnd.apple.mpegurl"
+                        if item.suffix == ".m3u8"
+                        else "video/MP2T"
+                    )
+                    s3.upload_file(
+                        str(item),
+                        S3_BUCKET_NAME,
+                        key,
+                        ExtraArgs={"ContentType": content_type},
+                    )
+
+            video.hls_manifest_key = f"{prefix}/master.m3u8"
+            video.status = "ready"
+            db.commit()
+    except Exception:
+        db.rollback()
+        video = db.query(Video).filter(Video.id == video_id).first()
+        if video:
+            video.status = "failed"
+            db.commit()
+        raise
+    finally:
+        db.close()
+
+
+def main():
+    redis_client = Redis.from_url(REDIS_URL, decode_responses=True)
+    while True:
+        job = redis_client.blpop(QUEUE_NAME, timeout=5)
+        if not job:
+            time.sleep(0.5)
+            continue
+        _, raw = job
+        payload = json.loads(raw)
+        process_job(payload["video_id"], payload["source_key"])
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="src/app/api/videos/upload/routs.ts">
+import { NextRequest, NextResponse } from "next/server";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+
+export const runtime = "nodejs";
+
+const MAX_VIDEO_BYTES = 500 * 1024 * 1024; // 500 MB للرفع المحلي التجريبي
+const MAX_THUMB_BYTES = 10 * 1024 * 1024; // 10 MB
+
+function sanitizeExtension(filename: string, fallback: string): string {
+  const ext = path.extname(filename).toLowerCase().replace(/[^a-z0-9.]/g, "");
+  return ext || fallback;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const formData = await req.formData();
+
+    const videoEntry = formData.get("video");
+    const thumbEntry = formData.get("thumbnail");
+    const title = String(formData.get("title") ?? "").trim();
+    const description = String(formData.get("description") ?? "").trim();
+    const category = String(formData.get("category") ?? "برمجة وتقنية").trim();
+    const visibility =
+      String(formData.get("visibility") ?? "public") === "unlisted"
+        ? "unlisted"
+        : "public";
+
+    if (!(videoEntry instanceof File) || videoEntry.size === 0) {
+      return NextResponse.json(
+        { error: "ملف الفيديو مطلوب." },
+        { status: 400 },
+      );
+    }
+
+    if (!videoEntry.type.startsWith("video/")) {
+      return NextResponse.json(
+        { error: "نوع ملف الفيديو غير مدعوم." },
+        { status: 415 },
+      );
+    }
+
+    if (videoEntry.size > MAX_VIDEO_BYTES) {
+      return NextResponse.json(
+        { error: "حجم الفيديو يتجاوز الحد المسموح للرفع المحلي (500 MB)." },
+        { status: 413 },
+      );
+    }
+
+    if (!title) {
+      return NextResponse.json(
+        { error: "عنوان الفيديو مطلوب." },
+        { status: 400 },
+      );
+    }
+
+    const videoId = crypto.randomUUID();
+    const uploadDir = path.join(process.cwd(), "uploads", "videos", videoId);
+    await mkdir(uploadDir, { recursive: true });
+
+    const videoExt = sanitizeExtension(videoEntry.name, ".mp4");
+    const videoBuffer = Buffer.from(await videoEntry.arrayBuffer());
+    const videoStoredPath = path.join(uploadDir, `source${videoExt}`);
+    await writeFile(videoStoredPath, videoBuffer);
+
+    let thumbnailSaved: string | null = null;
+    if (thumbEntry instanceof File && thumbEntry.size > 0) {
+      if (!thumbEntry.type.startsWith("image/")) {
+        return NextResponse.json(
+          { error: "نوع الصورة المصغرة غير مدعوم." },
+          { status: 415 },
+        );
+      }
+      if (thumbEntry.size > MAX_THUMB_BYTES) {
+        return NextResponse.json(
+          { error: "حجم الصورة المصغرة يتجاوز 10 MB." },
+          { status: 413 },
+        );
+      }
+      const thumbExt = sanitizeExtension(thumbEntry.name, ".jpg");
+      const thumbBuffer = Buffer.from(await thumbEntry.arrayBuffer());
+      const thumbStoredPath = path.join(uploadDir, `thumbnail${thumbExt}`);
+      await writeFile(thumbStoredPath, thumbBuffer);
+      thumbnailSaved = `uploads/videos/${videoId}/thumbnail${thumbExt}`;
+    }
+
+    const metadata = {
+      id: videoId,
+      title,
+      description,
+      category,
+      visibility,
+      originalFileName: videoEntry.name,
+      sizeBytes: videoEntry.size,
+      videoPath: `uploads/videos/${videoId}/source${videoExt}`,
+      thumbnailPath: thumbnailSaved,
+      createdAt: new Date().toISOString(),
+    };
+
+    await writeFile(
+      path.join(uploadDir, "metadata.json"),
+      JSON.stringify(metadata, null, 2),
+      "utf8",
+    );
+
+    return NextResponse.json(
+      {
+        id: videoId,
+        mode: "local-upload",
+        message: "تم حفظ الفيديو محلياً؛ بانتظار ربط عامل المعالجة / RustFS.",
+        metadata,
+      },
+      { status: 201 },
+    );
+  } catch (err) {
+    console.error("Upload route error:", err);
+    return NextResponse.json(
+      { error: "حدث خطأ أثناء حفظ الملفات على الخادم." },
+      { status: 500 },
+    );
+  }
+}
+</file>
+
+<file path="src/app/sign-up/[[...sign-up]]/page.tsx">
+import { SignUp } from "@clerk/nextjs";
+
+export default function SignUpPage() {
+  return (
+    <div
+      dir="rtl"
+      className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-zinc-950 px-4 py-10"
+    >
+      <div className="w-full max-w-md space-y-4">
+        <div className="text-center">
+          <h1 className="text-xl font-bold text-white">إنشاء حساب جديد</h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            سجّل في StreamTube لرفع الفيديوهات وإدارة مكتبتك والاشتراكات.
+          </p>
+        </div>
+
+        <div className="flex justify-center">
+          <SignUp
+            path="/sign-up"
+            routing="path"
+            signInUrl="/sign-in"
+            afterSignOutUrl="/"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/data/videos.ts">
+import { Video } from "@/types/video";
+
+export const LIBRARY_STORAGE_KEYS = {
+  history: "streamtube_history_v1",
+  liked: "streamtube_liked_v1",
+  saved: "streamtube_saved_v1",
+  subscriptions: "streamtube_subscriptions_v1",
+} as const;
+
+export const MOCK_VIDEOS: Video[] = [
+  {
+    id: "1",
+    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
+    description:
+      "في هذا الدرس العملي سنبني معاً منصة بث فيديو متكاملة تدعم اللغة العربية (RTL) من الصفر:\n\n• إعداد الواجهة الأمامية باستخدام Next.js App Router و Tailwind CSS.\n• تصميم شريط تنقل ذكي وقائمة جانبية قابلة للطي.\n• تجهيز تخزين الملفات المحلي عبر RustFS و Docker Compose.\n• بث الفيديو بجودات متعددة عبر بروتوكول HLS و FFmpeg.\n\nشاركنا رأيك أو أسئلتك في التعليقات!",
+    category: "برمجة وتقنية",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 14200,
+    createdAt: "منذ يومين",
+    duration: "18:45",
+    channel: {
+      id: "c1",
+      name: "أكاديمية البرمجة",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+      subscribersCount: 5200,
+    },
+  },
+  {
+    id: "2",
+    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
+    description:
+      "شرح تفصيلي لبروتوكول HTTP Live Streaming وكيفية تحويل ملف MP4 إلى مقاطع .ts وملف .m3u8 مع دعم تعدد الجودات (Adaptive Bitrate).",
+    category: "تصميم الأنظمة",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 8900,
+    createdAt: "منذ 5 أيام",
+    duration: "24:10",
+    channel: {
+      id: "c2",
+      name: "معمارية البرمجيات",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
+      subscribersCount: 12400,
+    },
+  },
+  {
+    id: "3",
+    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
+    description:
+      "تعلم كيفية تشغيل PostgreSQL و Redis و RustFS داخل حاويات معزولة مع حفظ البيانات عبر Volumes.",
+    category: "تطوير الويب",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 31500,
+    createdAt: "منذ أسبوع",
+    duration: "32:05",
+    channel: {
+      id: "c3",
+      name: "سحابة المطورين",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
+      subscribersCount: 28000,
+    },
+  },
+  {
+    id: "4",
+    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
+    description:
+      "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية الحديثة مع أمثلة واقعية.",
+    category: "ذكاء اصطناعي",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 45100,
+    createdAt: "منذ أسبوعين",
+    duration: "15:20",
+    channel: {
+      id: "c4",
+      name: "مختبر AI",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
+      subscribersCount: 41000,
+    },
+  },
+];
+
+export function readStoredIds(key: string): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeStoredIds(key: string, ids: string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const uniqueIds = Array.from(new Set(ids));
+    window.localStorage.setItem(key, JSON.stringify(uniqueIds));
+  } catch {
+    // تجاهل أخطاء التخزين المحلي (مثل وضع التصفح الخاص أو امتلاء المساحة)
+  }
+}
+</file>
+
+<file path="Dockerfile.worker">
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+</file>
 
 <file path="public/file.svg">
 <svg fill="none" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 13.5V5.41a1 1 0 0 0-.3-.7L9.8.29A1 1 0 0 0 9.08 0H1.5v13.5A2.5 2.5 0 0 0 4 16h8a2.5 2.5 0 0 0 2.5-2.5m-1.5 0v-7H8v-5H3v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1M9.5 5V2.12L12.38 5zM5.13 5h-.62v1.25h2.12V5zm-.62 3h7.12v1.25H4.5zm.62 3h-.62v1.25h7.12V11z" clip-rule="evenodd" fill="#666" fill-rule="evenodd"/></svg>
@@ -176,6 +803,7 @@ import {
   X,
   ArrowRight,
   Sparkles,
+  FlaskConical,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -186,6 +814,9 @@ const CATEGORIES = [
   "ألعاب فيديو",
   "بودكاست",
 ];
+
+const MAX_VIDEO_BYTES = 500 * 1024 * 1024; // 500 MB
+const MAX_THUMB_BYTES = 10 * 1024 * 1024; // 10 MB
 
 type UploadStatus = "idle" | "uploading" | "success" | "error";
 
@@ -224,31 +855,59 @@ export default function UploadPage() {
   const [progress, setProgress] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [createdVideoId, setCreatedVideoId] = useState<string | null>(null);
+  const [isLocalFallback, setIsLocalFallback] = useState(false);
 
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const thumbInputRef = useRef<HTMLInputElement | null>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
+  const simulatedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isUnmountedRef = useRef(false);
+
+  const clearSimulatedTimer = () => {
+    if (simulatedTimerRef.current !== null) {
+      clearInterval(simulatedTimerRef.current);
+      simulatedTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    isUnmountedRef.current = false;
+    return () => {
+      isUnmountedRef.current = true;
+      clearSimulatedTimer();
+      xhrRef.current?.abort();
+      xhrRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
       if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
-      if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
-      xhrRef.current?.abort();
     };
-  }, [videoPreviewUrl, thumbnailPreviewUrl]);
+  }, [videoPreviewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+    };
+  }, [thumbnailPreviewUrl]);
 
   const handleSelectVideo = (file: File | undefined) => {
     if (!file) return;
     setErrorMessage(null);
+    setIsLocalFallback(false);
 
     if (!file.type.startsWith("video/")) {
       setErrorMessage("يرجى اختيار ملف فيديو صالح (مثل MP4 أو WebM أو MOV).");
       return;
     }
 
-    if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
-    const objectUrl = URL.createObjectURL(file);
+    if (file.size > MAX_VIDEO_BYTES) {
+      setErrorMessage("حجم الفيديو أكبر من الحد المسموح (500 MB).");
+      return;
+    }
 
+    const objectUrl = URL.createObjectURL(file);
     setVideoFile(file);
     setVideoPreviewUrl(objectUrl);
     setStatus("idle");
@@ -264,11 +923,18 @@ export default function UploadPage() {
 
   const handleSelectThumbnail = (file: File | undefined) => {
     if (!file) return;
+    setErrorMessage(null);
+
     if (!file.type.startsWith("image/")) {
       setErrorMessage("يرجى اختيار صورة مصغرة صالحة (PNG أو JPG أو WebP).");
       return;
     }
-    if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+
+    if (file.size > MAX_THUMB_BYTES) {
+      setErrorMessage("حجم الصورة المصغرة أكبر من 10 MB.");
+      return;
+    }
+
     setThumbnailFile(file);
     setThumbnailPreviewUrl(URL.createObjectURL(file));
   };
@@ -281,15 +947,41 @@ export default function UploadPage() {
   };
 
   const handleCancelUpload = () => {
+    clearSimulatedTimer();
     xhrRef.current?.abort();
     xhrRef.current = null;
     setStatus("idle");
     setProgress(0);
+    setIsLocalFallback(false);
+  };
+
+  const startSimulatedFallback = () => {
+    clearSimulatedTimer();
+    setIsLocalFallback(true);
+
+    simulatedTimerRef.current = setInterval(() => {
+      if (isUnmountedRef.current) {
+        clearSimulatedTimer();
+        return;
+      }
+
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearSimulatedTimer();
+          setStatus("success");
+          setCreatedVideoId(null);
+          return 100;
+        }
+        return Math.min(100, prev + 10);
+      });
+    }, 180);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setIsLocalFallback(false);
+    setCreatedVideoId(null);
 
     if (!videoFile) {
       setErrorMessage("اختر ملف فيديو أولاً قبل بدء الرفع.");
@@ -299,6 +991,9 @@ export default function UploadPage() {
       setErrorMessage("أدخل عنواناً واضحاً للفيديو.");
       return;
     }
+
+    clearSimulatedTimer();
+    xhrRef.current?.abort();
 
     setStatus("uploading");
     setProgress(0);
@@ -311,61 +1006,54 @@ export default function UploadPage() {
     formData.append("category", category);
     formData.append("visibility", visibility);
 
-    // إذا كان هناك API جاهز (/api/videos/upload) سيرسل عبر XHR مع تقدم حقيقي،
-    // وإلا نُشغّل محاكاة تقدم سلسة حتى تربط الباك إند / RustFS.
     const xhr = new XMLHttpRequest();
     xhrRef.current = xhr;
 
-    let simulatedTimer: ReturnType<typeof setInterval> | null = null;
-
-    const startSimulatedFallback = () => {
-      simulatedTimer = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= 100) {
-            if (simulatedTimer) clearInterval(simulatedTimer);
-            setStatus("success");
-            setCreatedVideoId("new-video");
-            return 100;
-          }
-          return Math.min(100, prev + 8);
-        });
-      }, 180);
-    };
-
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
+      if (event.lengthComputable && !isUnmountedRef.current) {
         const pct = Math.round((event.loaded / event.total) * 100);
         setProgress(pct);
       }
     };
 
     xhr.onload = () => {
-      if (simulatedTimer) clearInterval(simulatedTimer);
+      if (isUnmountedRef.current) return;
+
       if (xhr.status >= 200 && xhr.status < 300) {
         setProgress(100);
         setStatus("success");
         try {
           const data = JSON.parse(xhr.responseText);
-          setCreatedVideoId(data?.id ?? "new-video");
+          setCreatedVideoId(typeof data?.id === "string" ? data.id : null);
         } catch {
-          setCreatedVideoId("new-video");
+          setCreatedVideoId(null);
         }
-      } else if (xhr.status === 404) {
-        // لم يُنشأ endpoint الرفع بعد؛ نكمل بمحاكاة الرفع محلياً
+        return;
+      }
+
+      let serverError = "تعذر إتمام رفع الفيديو، حاول مرة أخرى.";
+      try {
+        const parsed = JSON.parse(xhr.responseText);
+        if (typeof parsed?.error === "string") serverError = parsed.error;
+      } catch {
+        // تجاهل خطأ تحليل JSON
+      }
+
+      if (xhr.status === 404) {
         startSimulatedFallback();
       } else {
         setStatus("error");
-        setErrorMessage("تعذر إتمام رفع الفيديو، حاول مرة أخرى.");
+        setErrorMessage(serverError);
       }
     };
 
     xhr.onerror = () => {
-      if (simulatedTimer) clearInterval(simulatedTimer);
+      if (isUnmountedRef.current) return;
       startSimulatedFallback();
     };
 
     xhr.onabort = () => {
-      if (simulatedTimer) clearInterval(simulatedTimer);
+      clearSimulatedTimer();
     };
 
     xhr.open("POST", "/api/videos/upload");
@@ -386,8 +1074,7 @@ export default function UploadPage() {
           </div>
           <h1 className="mt-2 text-xl font-bold sm:text-2xl">رفع فيديو جديد</h1>
           <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
-            ارفع ملف الفيديو وحدد بياناته ليتم تجهيزه للبث عبر HLS والتخزين
-            المحلي.
+            ارفع ملف الفيديو وحدد بياناته ليتم حفظه محلياً وتجهيزه للبث عبر HLS.
           </p>
         </div>
 
@@ -417,25 +1104,43 @@ export default function UploadPage() {
       )}
 
       {status === "success" && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 px-5 py-4 text-emerald-100">
+        <div
+          className={`mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4 ${
+            isLocalFallback
+              ? "border-amber-500/40 bg-amber-950/30 text-amber-100"
+              : "border-emerald-500/40 bg-emerald-950/30 text-emerald-100"
+          }`}
+        >
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+            {isLocalFallback ? (
+              <FlaskConical className="h-6 w-6 shrink-0 text-amber-400" />
+            ) : (
+              <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+            )}
             <div>
-              <p className="text-sm font-semibold">تم رفع الفيديو بنجاح!</p>
-              <p className="text-xs text-emerald-300/80">
-                الفيديو جاهز للمعاينة أو إرسال مهمة التقطيع والمعالجة.
+              <p className="text-sm font-semibold">
+                {isLocalFallback
+                  ? "اكتملت محاكاة الرفع فقط (لم يُنشر على الخادم)"
+                  : "تم حفظ الفيديو وبياناته محلياً بنجاح!"}
+              </p>
+              <p className="text-xs opacity-85">
+                {isLocalFallback
+                  ? "تعذر الوصول إلى /api/videos/upload؛ أعد المحاولة بعد التأكد من تشغيل الخادم."
+                  : createdVideoId
+                    ? `معرّف المهمة: ${createdVideoId} — جاهز لربط عامل FFmpeg / RustFS.`
+                    : "جاهز لربط عامل المعالجة."}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {createdVideoId && (
+            {!isLocalFallback && createdVideoId && (
               <button
                 type="button"
-                onClick={() => router.push(`/watch/${createdVideoId}`)}
+                onClick={() => router.push("/watch/1")}
                 className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-400"
               >
-                معاينة صفحة المشاهدة
+                معاينة مشغل HLS التجريبي
               </button>
             )}
             <button
@@ -443,6 +1148,8 @@ export default function UploadPage() {
               onClick={() => {
                 setStatus("idle");
                 setProgress(0);
+                setIsLocalFallback(false);
+                setCreatedVideoId(null);
                 setVideoFile(null);
                 setVideoPreviewUrl(null);
                 setThumbnailFile(null);
@@ -450,7 +1157,7 @@ export default function UploadPage() {
                 setTitle("");
                 setDescription("");
               }}
-              className="rounded-xl border border-emerald-500/30 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-emerald-200 hover:bg-zinc-800"
+              className="rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
             >
               رفع فيديو آخر
             </button>
@@ -531,7 +1238,7 @@ export default function UploadPage() {
                   اسحب ملف الفيديو وأفلته هنا، أو اضغط للاختيار
                 </p>
                 <p className="mt-1 text-xs text-zinc-400">
-                  يدعم MP4 و WebM و MOV — سيتم عرض معاينة فورية قبل الرفع
+                  يدعم MP4 و WebM و MOV حتى 500 MB — معاينة فورية قبل الرفع
                 </p>
               </div>
               <span className="mt-1 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-zinc-200">
@@ -612,7 +1319,6 @@ export default function UploadPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    URL.revokeObjectURL(thumbnailPreviewUrl);
                     setThumbnailPreviewUrl(null);
                     setThumbnailFile(null);
                   }}
@@ -624,8 +1330,8 @@ export default function UploadPage() {
               </div>
             ) : (
               <p className="text-xs text-zinc-400">
-                اختياري: إذا لم ترفع صورة، يمكن توليد غلاف تلقائي لاحقاً أثناء
-                معالجة الفيديو.
+                اختياري (حد أقصى 10 MB): إذا لم ترفع صورة، يمكن توليد غلاف
+                تلقائي لاحقاً أثناء معالجة الفيديو.
               </p>
             )}
           </div>
@@ -1838,8 +2544,9 @@ export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
 <file path="src/components/HomePage.tsx">
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Flame,
   Play,
@@ -1849,8 +2556,14 @@ import {
   Upload,
   RotateCcw,
   Radio,
+  Trash2,
 } from "lucide-react";
-import { Video } from "@/types/video";
+import {
+  LIBRARY_STORAGE_KEYS,
+  MOCK_VIDEOS,
+  readStoredIds,
+  writeStoredIds,
+} from "@/data/videos";
 
 const CATEGORIES = [
   { id: "الكل", label: "الكل", icon: Sparkles },
@@ -1868,86 +2581,44 @@ const SORT_OPTIONS = [
 ] as const;
 
 type SortOption = (typeof SORT_OPTIONS)[number]["id"];
+type LibraryFilter =
+  | "all"
+  | "trending"
+  | "subscriptions"
+  | "history"
+  | "liked"
+  | "playlists";
 
-const MOCK_VIDEOS: Video[] = [
-  {
-    id: "1",
-    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
-    description:
-      "شرح عملي لبناء نظام بث فيديو متكامل مع دعم التقطيع والبث السريع.",
-    category: "برمجة وتقنية",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 14200,
-    createdAt: "منذ يومين",
-    duration: "18:45",
-    channel: {
-      id: "c1",
-      name: "أكاديمية البرمجة",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
-      subscribersCount: 5200,
-    },
-  },
-  {
-    id: "2",
-    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
-    description: "تعمق في تقنيات البث التكيفي والترميز وجودة العرض المتعددة.",
-    category: "تصميم الأنظمة",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 8900,
-    createdAt: "منذ 5 أيام",
-    duration: "24:10",
-    channel: {
-      id: "c2",
-      name: "معمارية البرمجيات",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
-      subscribersCount: 12400,
-    },
-  },
-  {
-    id: "3",
-    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
-    description: "إعداد الحاويات وقواعد البيانات والتخزين المحلي بسهولة.",
-    category: "تطوير الويب",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 31500,
-    createdAt: "منذ أسبوع",
-    duration: "32:05",
-    channel: {
-      id: "c3",
-      name: "سحابة المطورين",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
-      subscribersCount: 28000,
-    },
-  },
-  {
-    id: "4",
-    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
-    description: "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية.",
-    category: "ذكاء اصطناعي",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 45100,
-    createdAt: "منذ أسبوعين",
-    duration: "15:20",
-    channel: {
-      id: "c4",
-      name: "مختبر AI",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
-      subscribersCount: 41000,
-    },
-  },
-];
+const FILTER_TITLES: Record<Exclude<LibraryFilter, "all">, string> = {
+  trending: "المحتوى الرائج",
+  subscriptions: "الاشتراكات",
+  history: "سجل المشاهدة",
+  liked: "فيديوهات أعجبتني",
+  playlists: "قوائم التشغيل والمحفوظات",
+};
+
+interface LibraryIds {
+  history: string[];
+  liked: string[];
+  saved: string[];
+  subscriptions: string[];
+}
+
+const EMPTY_LIBRARY_IDS: LibraryIds = {
+  history: [],
+  liked: [],
+  saved: [],
+  subscriptions: [],
+};
+
+function readLibraryIds(): LibraryIds {
+  return {
+    history: readStoredIds(LIBRARY_STORAGE_KEYS.history),
+    liked: readStoredIds(LIBRARY_STORAGE_KEYS.liked),
+    saved: readStoredIds(LIBRARY_STORAGE_KEYS.saved),
+    subscriptions: readStoredIds(LIBRARY_STORAGE_KEYS.subscriptions),
+  };
+}
 
 function formatViews(views: number) {
   if (views >= 1_000_000) {
@@ -1960,26 +2631,117 @@ function formatViews(views: number) {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const rawFilter = searchParams.get("filter");
+  const activeFilter: LibraryFilter =
+    rawFilter === "trending" ||
+    rawFilter === "subscriptions" ||
+    rawFilter === "history" ||
+    rawFilter === "liked" ||
+    rawFilter === "playlists"
+      ? rawFilter
+      : "all";
+
+  const searchQuery = (searchParams.get("q") ?? "").trim();
+
   const [selectedCategory, setSelectedCategory] = useState<string>("الكل");
   const [sortBy, setSortBy] = useState<SortOption>("recommended");
   const [hoveredVideoId, setHoveredVideoId] = useState<string | null>(null);
+  const [libraryIds, setLibraryIds] = useState<LibraryIds>(EMPTY_LIBRARY_IDS);
+
+  useEffect(() => {
+    const syncLibrary = () => setLibraryIds(readLibraryIds());
+    syncLibrary();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        Object.values(LIBRARY_STORAGE_KEYS).includes(e.key as never)
+      ) {
+        syncLibrary();
+      }
+    };
+
+    window.addEventListener("focus", syncLibrary);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("focus", syncLibrary);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [activeFilter]);
 
   const featuredVideo = MOCK_VIDEOS[0];
 
   const displayedVideos = useMemo(() => {
-    const filtered =
-      selectedCategory === "الكل"
-        ? [...MOCK_VIDEOS]
-        : MOCK_VIDEOS.filter((video) => video.category === selectedCategory);
+    let list = [...MOCK_VIDEOS];
 
-    if (sortBy === "trending") {
-      return filtered.sort((a, b) => b.views - a.views);
+    if (activeFilter === "subscriptions") {
+      const channelSet = new Set(libraryIds.subscriptions);
+      list = list.filter((video) => channelSet.has(video.channel.id));
+    } else if (activeFilter === "history") {
+      const orderMap = new Map(
+        libraryIds.history.map((id, index) => [id, index]),
+      );
+      list = list
+        .filter((video) => orderMap.has(video.id))
+        .sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
+    } else if (activeFilter === "liked") {
+      const likedSet = new Set(libraryIds.liked);
+      list = list.filter((video) => likedSet.has(video.id));
+    } else if (activeFilter === "playlists") {
+      const savedSet = new Set(libraryIds.saved);
+      list = list.filter((video) => savedSet.has(video.id));
     }
-    if (sortBy === "newest") {
-      return filtered.reverse();
+
+    if (selectedCategory !== "الكل") {
+      list = list.filter((video) => video.category === selectedCategory);
     }
-    return filtered;
-  }, [selectedCategory, sortBy]);
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (video) =>
+          video.title.toLowerCase().includes(q) ||
+          video.description.toLowerCase().includes(q) ||
+          video.category.toLowerCase().includes(q) ||
+          video.channel.name.toLowerCase().includes(q),
+      );
+    }
+
+    if (activeFilter === "trending" || sortBy === "trending") {
+      list.sort((a, b) => b.views - a.views);
+    } else if (sortBy === "newest") {
+      list.reverse();
+    }
+
+    return list;
+  }, [activeFilter, libraryIds, searchQuery, selectedCategory, sortBy]);
+
+  const sectionTitle = useMemo(() => {
+    if (searchQuery) {
+      return `نتائج البحث عن "${searchQuery}"`;
+    }
+    if (activeFilter !== "all") {
+      return FILTER_TITLES[activeFilter];
+    }
+    return selectedCategory === "الكل" ? "أحدث الفيديوهات" : selectedCategory;
+  }, [activeFilter, searchQuery, selectedCategory]);
+
+  const handleResetFilters = () => {
+    setSelectedCategory("الكل");
+    setSortBy("recommended");
+    router.push("/");
+  };
+
+  const handleClearHistory = () => {
+    writeStoredIds(LIBRARY_STORAGE_KEYS.history, []);
+    setLibraryIds(readLibraryIds());
+  };
+
+  const showFeaturedBanner =
+    selectedCategory === "الكل" && activeFilter === "all" && !searchQuery;
 
   return (
     <div
@@ -1988,7 +2750,7 @@ export default function Home() {
     >
       {/* شريط التصنيفات الذكي + الفرز */}
       <div className="sticky top-16 z-30 flex w-full flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/90 px-4 py-3 backdrop-blur-md sm:px-6">
-        <div className="flex flex-1 items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto">
           {CATEGORIES.map((category) => {
             const Icon = category.icon;
             const isSelected = selectedCategory === category.id;
@@ -2030,7 +2792,7 @@ export default function Home() {
 
       <div className="w-full space-y-8 px-4 py-6 sm:px-6">
         {/* بطاقة فيديو مميزة ذكية في الأعلى */}
-        {selectedCategory === "الكل" && (
+        {showFeaturedBanner && (
           <section className="relative overflow-hidden rounded-2xl border border-zinc-800/90 bg-linear-to-l from-zinc-900 via-zinc-900/90 to-zinc-950 p-5 sm:p-6">
             <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
               <div className="space-y-3 lg:col-span-7">
@@ -2096,29 +2858,52 @@ export default function Home() {
 
         {/* شبكة الفيديوهات */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-white sm:text-lg">
-              {selectedCategory === "الكل"
-                ? "أحدث الفيديوهات"
-                : selectedCategory}
+              {sectionTitle}
             </h2>
-            <span className="text-xs text-zinc-400">
-              {displayedVideos.length} فيديو
-            </span>
+
+            <div className="flex items-center gap-3">
+              {activeFilter === "history" && libraryIds.history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearHistory}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:border-red-500/40 hover:text-red-300"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>مسح السجل</span>
+                </button>
+              )}
+
+              {(activeFilter !== "all" || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>العودة للكل</span>
+                </button>
+              )}
+
+              <span className="text-xs text-zinc-400">
+                {displayedVideos.length} فيديو
+              </span>
+            </div>
           </div>
 
           {displayedVideos.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 py-16 text-center">
               <p className="text-sm font-medium text-zinc-300">
-                لا توجد فيديوهات في تصنيف &ldquo;{selectedCategory}&rdquo;
-                حالياً.
+                {searchQuery
+                  ? `لا توجد نتائج مطابقة لـ "${searchQuery}".`
+                  : activeFilter !== "all"
+                    ? `لا توجد فيديوهات في قسم "${FILTER_TITLES[activeFilter]}" حالياً.`
+                    : `لا توجد فيديوهات في تصنيف "${selectedCategory}" حالياً.`}
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory("الكل");
-                  setSortBy("recommended");
-                }}
+                onClick={handleResetFilters}
                 className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -2200,7 +2985,7 @@ export default function Home() {
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
 import {
   Search,
@@ -2232,9 +3017,15 @@ const TRENDING_SEARCHES = [
 
 export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+
   const { isSignedIn, isLoaded, user } = useUser();
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [draftQuery, setDraftQuery] = useState("");
+  const [isEditingSearch, setIsEditingSearch] = useState(false);
+  const searchQuery = isEditingSearch ? draftQuery : urlQuery;
+
   const [recentSearches, setRecentSearches] = useState<string[]>([
     "HLS streaming",
     "PostgreSQL و Redis",
@@ -2289,6 +3080,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
         searchInputRef.current?.focus();
         setIsSearchFocused(true);
       } else if (e.key === "Escape") {
+        setIsEditingSearch(false);
         setIsSearchFocused(false);
         setShowNotifications(false);
         setShowProfileMenu(false);
@@ -2307,6 +3099,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
         searchContainerRef.current &&
         !searchContainerRef.current.contains(target)
       ) {
+        setIsEditingSearch(false);
         setIsSearchFocused(false);
       }
       if (
@@ -2326,6 +3119,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
 
   const executeSearch = (rawQuery: string) => {
     const trimmed = rawQuery.trim();
+    setIsEditingSearch(false);
     setIsSearchFocused(false);
     setMobileSearchOpen(false);
 
@@ -2350,9 +3144,12 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
   };
 
   const handleClearSearch = () => {
-    setSearchQuery("");
+    setDraftQuery("");
+    setIsEditingSearch(false);
     if (onSearch) {
       onSearch("");
+    } else if (urlQuery) {
+      router.push("/");
     }
     searchInputRef.current?.focus();
   };
@@ -2380,7 +3177,10 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
         <div className="flex h-full items-center gap-2">
           <button
             type="button"
-            onClick={() => setMobileSearchOpen(false)}
+            onClick={() => {
+              setIsEditingSearch(false);
+              setMobileSearchOpen(false);
+            }}
             aria-label="رجوع"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-white"
           >
@@ -2393,7 +3193,10 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
               type="text"
               autoFocus
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setDraftQuery(e.target.value);
+                setIsEditingSearch(true);
+              }}
               placeholder="ابحث في StreamTube..."
               className="h-10 w-full rounded-r-full border border-zinc-700 bg-zinc-900 px-4 text-sm text-white placeholder-zinc-400 focus:border-red-500 focus:outline-none"
             />
@@ -2447,7 +3250,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                   value={searchQuery}
                   onFocus={() => setIsSearchFocused(true)}
                   onChange={(e) => {
-                    setSearchQuery(e.target.value);
+                    setDraftQuery(e.target.value);
+                    setIsEditingSearch(true);
                     setIsSearchFocused(true);
                   }}
                   placeholder="ابحث عن فيديوهات أو قنوات..."
@@ -2495,7 +3299,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                           key={item}
                           type="button"
                           onClick={() => {
-                            setSearchQuery(item);
+                            setDraftQuery(item);
+                            setIsEditingSearch(false);
                             executeSearch(item);
                           }}
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm text-zinc-200 transition-colors hover:bg-zinc-800"
@@ -2537,7 +3342,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                             <button
                               type="button"
                               onClick={() => {
-                                setSearchQuery(item);
+                                setDraftQuery(item);
+                                setIsEditingSearch(false);
                                 executeSearch(item);
                               }}
                               className="flex flex-1 items-center gap-3 text-right text-sm text-zinc-200"
@@ -2571,7 +3377,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                           key={item}
                           type="button"
                           onClick={() => {
-                            setSearchQuery(item);
+                            setDraftQuery(item);
+                            setIsEditingSearch(false);
                             executeSearch(item);
                           }}
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm text-zinc-200 transition-colors hover:bg-zinc-800"
@@ -2729,7 +3536,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Home,
   Flame,
@@ -2749,23 +3556,77 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
-const MAIN_ITEMS = [
-  { label: "الرئيسية", href: "/", icon: Home },
-  { label: "المحتوى الرائج", href: "/?filter=trending", icon: Flame },
-  { label: "الاشتراكات", href: "/?filter=subscriptions", icon: PlaySquare },
+type NavItem = {
+  label: string;
+  href: string;
+  icon: typeof Home;
+  match: (pathname: string, filter: string | null) => boolean;
+};
+
+const MAIN_ITEMS: NavItem[] = [
+  {
+    label: "الرئيسية",
+    href: "/",
+    icon: Home,
+    match: (pathname, filter) => pathname === "/" && !filter,
+  },
+  {
+    label: "المحتوى الرائج",
+    href: "/?filter=trending",
+    icon: Flame,
+    match: (pathname, filter) => pathname === "/" && filter === "trending",
+  },
+  {
+    label: "الاشتراكات",
+    href: "/?filter=subscriptions",
+    icon: PlaySquare,
+    match: (pathname, filter) => pathname === "/" && filter === "subscriptions",
+  },
 ];
 
-const LIBRARY_ITEMS = [
-  { label: "السجل", href: "/?filter=history", icon: Clock },
-  { label: "فيديوهات أعجبتني", href: "/?filter=liked", icon: ThumbsUp },
-  { label: "قوائم التشغيل", href: "/?filter=playlists", icon: FolderHeart },
-  { label: "رفع فيديو", href: "/upload", icon: Upload },
+const LIBRARY_ITEMS: NavItem[] = [
+  {
+    label: "السجل",
+    href: "/?filter=history",
+    icon: Clock,
+    match: (pathname, filter) => pathname === "/" && filter === "history",
+  },
+  {
+    label: "فيديوهات أعجبتني",
+    href: "/?filter=liked",
+    icon: ThumbsUp,
+    match: (pathname, filter) => pathname === "/" && filter === "liked",
+  },
+  {
+    label: "قوائم التشغيل",
+    href: "/?filter=playlists",
+    icon: FolderHeart,
+    match: (pathname, filter) =>
+      pathname === "/" && (filter === "playlists" || filter === "saved"),
+  },
+  {
+    label: "رفع فيديو",
+    href: "/upload",
+    icon: Upload,
+    match: (pathname) =>
+      pathname === "/upload" || pathname.startsWith("/upload/"),
+  },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentFilter = searchParams.get("filter");
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  const handleLinkClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
 
   return (
     <ShadcnSidebar
@@ -2779,13 +3640,15 @@ export default function Sidebar() {
             <SidebarMenu className="gap-1">
               {MAIN_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href;
+                const isActive = item.match(pathname, currentFilter);
                 return (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
                       isActive={isActive}
                       tooltip={item.label}
-                      render={<Link href={item.href} />}
+                      render={
+                        <Link href={item.href} onClick={handleLinkClick} />
+                      }
                       className="h-10 rounded-xl px-3 text-right text-zinc-200 hover:bg-zinc-800/80 hover:text-white data-active:bg-zinc-800 data-active:text-white"
                     >
                       <Icon className="h-5 w-5 shrink-0" />
@@ -2808,13 +3671,15 @@ export default function Sidebar() {
             <SidebarMenu className="mt-1 gap-1">
               {LIBRARY_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href;
+                const isActive = item.match(pathname, currentFilter);
                 return (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
                       isActive={isActive}
                       tooltip={item.label}
-                      render={<Link href={item.href} />}
+                      render={
+                        <Link href={item.href} onClick={handleLinkClick} />
+                      }
                       className="h-10 rounded-xl px-3 text-right text-zinc-200 hover:bg-zinc-800/80 hover:text-white data-active:bg-zinc-800 data-active:text-white"
                     >
                       <Icon className="h-5 w-5 shrink-0" />
@@ -2852,89 +3717,12 @@ import {
   Play,
 } from "lucide-react";
 import { Video } from "@/types/video";
-
-const MOCK_VIDEOS: Video[] = [
-  {
-    id: "1",
-    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
-    description:
-      "في هذا الدرس العملي سنبني معاً منصة بث فيديو متكاملة تدعم اللغة العربية (RTL) من الصفر:\n\n• إعداد الواجهة الأمامية باستخدام Next.js App Router و Tailwind CSS.\n• تصميم شريط تنقل ذكي وقائمة جانبية قابلة للطي.\n• تجهيز تخزين الملفات المحلي عبر RustFS و Docker Compose.\n• بث الفيديو بجودات متعددة عبر بروتوكول HLS و FFmpeg.\n\nشاركنا رأيك أو أسئلتك في التعليقات!",
-    category: "برمجة وتقنية",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 14200,
-    createdAt: "منذ يومين",
-    duration: "18:45",
-    channel: {
-      id: "c1",
-      name: "أكاديمية البرمجة",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
-      subscribersCount: 5200,
-    },
-  },
-  {
-    id: "2",
-    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
-    description:
-      "شرح تفصيلي لبروتوكول HTTP Live Streaming وكيفية تحويل ملف MP4 إلى مقاطع .ts وملف .m3u8 مع دعم تعدد الجودات (Adaptive Bitrate).",
-    category: "تصميم الأنظمة",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 8900,
-    createdAt: "منذ 5 أيام",
-    duration: "24:10",
-    channel: {
-      id: "c2",
-      name: "معمارية البرمجيات",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
-      subscribersCount: 12400,
-    },
-  },
-  {
-    id: "3",
-    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
-    description:
-      "تعلم كيفية تشغيل PostgreSQL و Redis و RustFS داخل حاويات معزولة مع حفظ البيانات عبر Volumes.",
-    category: "تطوير الويب",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 31500,
-    createdAt: "منذ أسبوع",
-    duration: "32:05",
-    channel: {
-      id: "c3",
-      name: "سحابة المطورين",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
-      subscribersCount: 28000,
-    },
-  },
-  {
-    id: "4",
-    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
-    description:
-      "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية الحديثة مع أمثلة واقعية.",
-    category: "ذكاء اصطناعي",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 45100,
-    createdAt: "منذ أسبوعين",
-    duration: "15:20",
-    channel: {
-      id: "c4",
-      name: "مختبر AI",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
-      subscribersCount: 41000,
-    },
-  },
-];
+import {
+  LIBRARY_STORAGE_KEYS,
+  MOCK_VIDEOS,
+  readStoredIds,
+  writeStoredIds,
+} from "@/data/videos";
 
 interface CommentItem {
   id: string;
@@ -2974,32 +3762,53 @@ function formatCount(num: number) {
   return num.toString();
 }
 
-interface WatchClientProps {
-  videoId: string;
+function toggleStoredId(key: string, id: string): boolean {
+  const current = readStoredIds(key);
+  const exists = current.includes(id);
+  const next = exists
+    ? current.filter((item) => item !== id)
+    : [id, ...current];
+  writeStoredIds(key, next);
+  return !exists;
 }
 
-export default function WatchClient({ videoId }: WatchClientProps) {
+interface WatchPlayerViewProps {
+  currentVideo: Video;
+  suggestedVideos: Video[];
+}
+
+function WatchPlayerView({
+  currentVideo,
+  suggestedVideos,
+}: WatchPlayerViewProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const currentVideo = useMemo(
-    () => MOCK_VIDEOS.find((v) => v.id === videoId) ?? MOCK_VIDEOS[0],
-    [videoId],
+  const [liked, setLiked] = useState<boolean>(() =>
+    readStoredIds(LIBRARY_STORAGE_KEYS.liked).includes(currentVideo.id),
   );
-
-  const suggestedVideos = useMemo(
-    () => MOCK_VIDEOS.filter((v) => v.id !== currentVideo.id),
-    [currentVideo.id],
-  );
-
-  const [liked, setLiked] = useState(false);
   const [disliked, setDisliked] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [subscribed, setSubscribed] = useState<boolean>(() =>
+    readStoredIds(LIBRARY_STORAGE_KEYS.subscriptions).includes(
+      currentVideo.channel.id,
+    ),
+  );
+  const [saved, setSaved] = useState<boolean>(() =>
+    readStoredIds(LIBRARY_STORAGE_KEYS.saved).includes(currentVideo.id),
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   const [comments, setComments] = useState<CommentItem[]>(INITIAL_COMMENTS);
   const [newComment, setNewComment] = useState("");
+
+  useEffect(() => {
+    const previousHistory = readStoredIds(LIBRARY_STORAGE_KEYS.history);
+    const updatedHistory = [
+      currentVideo.id,
+      ...previousHistory.filter((id) => id !== currentVideo.id),
+    ].slice(0, 30);
+    writeStoredIds(LIBRARY_STORAGE_KEYS.history, updatedHistory);
+  }, [currentVideo.id]);
 
   useEffect(() => {
     const videoEl = videoRef.current;
@@ -3025,13 +3834,45 @@ export default function WatchClient({ videoId }: WatchClientProps) {
   const likeCount = 1240 + (liked ? 1 : 0);
 
   const handleToggleLike = () => {
-    setLiked((prev) => !prev);
-    if (disliked) setDisliked(false);
+    const nextLiked = toggleStoredId(
+      LIBRARY_STORAGE_KEYS.liked,
+      currentVideo.id,
+    );
+    setLiked(nextLiked);
+    if (nextLiked && disliked) {
+      setDisliked(false);
+    }
   };
 
   const handleToggleDislike = () => {
-    setDisliked((prev) => !prev);
-    if (liked) setLiked(false);
+    setDisliked((prev) => {
+      const nextDisliked = !prev;
+      if (nextDisliked && liked) {
+        const current = readStoredIds(LIBRARY_STORAGE_KEYS.liked);
+        writeStoredIds(
+          LIBRARY_STORAGE_KEYS.liked,
+          current.filter((id) => id !== currentVideo.id),
+        );
+        setLiked(false);
+      }
+      return nextDisliked;
+    });
+  };
+
+  const handleToggleSubscribe = () => {
+    const nextSubscribed = toggleStoredId(
+      LIBRARY_STORAGE_KEYS.subscriptions,
+      currentVideo.channel.id,
+    );
+    setSubscribed(nextSubscribed);
+  };
+
+  const handleToggleSave = () => {
+    const nextSaved = toggleStoredId(
+      LIBRARY_STORAGE_KEYS.saved,
+      currentVideo.id,
+    );
+    setSaved(nextSaved);
   };
 
   const handleShare = async () => {
@@ -3126,7 +3967,7 @@ export default function WatchClient({ videoId }: WatchClientProps) {
 
               <button
                 type="button"
-                onClick={() => setSubscribed((prev) => !prev)}
+                onClick={handleToggleSubscribe}
                 className={`mr-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                   subscribed
                     ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
@@ -3186,7 +4027,7 @@ export default function WatchClient({ videoId }: WatchClientProps) {
 
               <button
                 type="button"
-                onClick={() => setSaved((prev) => !prev)}
+                onClick={handleToggleSave}
                 className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
                   saved
                     ? "border-red-500/40 bg-red-600/15 text-red-300"
@@ -3366,6 +4207,30 @@ export default function WatchClient({ videoId }: WatchClientProps) {
         </div>
       </aside>
     </div>
+  );
+}
+
+interface WatchClientProps {
+  videoId: string;
+}
+
+export default function WatchClient({ videoId }: WatchClientProps) {
+  const currentVideo = useMemo(
+    () => MOCK_VIDEOS.find((v) => v.id === videoId) ?? MOCK_VIDEOS[0],
+    [videoId],
+  );
+
+  const suggestedVideos = useMemo(
+    () => MOCK_VIDEOS.filter((v) => v.id !== currentVideo.id),
+    [currentVideo.id],
+  );
+
+  return (
+    <WatchPlayerView
+      key={currentVideo.id}
+      currentVideo={currentVideo}
+      suggestedVideos={suggestedVideos}
+    />
   );
 }
 </file>
@@ -3660,27 +4525,6 @@ networks:
     driver: bridge
 </file>
 
-<file path="Dockerfile">
-FROM node:22-alpine
-
-WORKDIR /app
-
-# Install dependencies first to leverage Docker layer caching
-COPY package.json package-lock.json* ./
-RUN npm ci
-
-# Copy the rest of the application source
-COPY . .
-
-EXPOSE 3000
-
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
-
-# Start the development server on all network interfaces
-CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
-</file>
-
 <file path="eslint.config.mjs">
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
@@ -3700,6 +4544,26 @@ const eslintConfig = defineConfig([
 ]);
 
 export default eslintConfig;
+</file>
+
+<file path="next.config.ts">
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
 </file>
 
 <file path="README.md">
@@ -3964,22 +4828,52 @@ export default function RootLayout({
 </file>
 
 <file path="src/app/page.tsx">
+import { Suspense } from "react";
 import HomePage from "@/components/HomePage";
+
 export default function Home() {
   return (
-    <>
+    <Suspense
+      fallback={
+        <div
+          dir="rtl"
+          className="flex min-h-[60vh] w-full items-center justify-center bg-zinc-950 px-4 py-10 text-zinc-400"
+        >
+          <div className="grid w-full max-w-[1600px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="aspect-video animate-pulse rounded-xl bg-zinc-900" />
+            <div className="aspect-video animate-pulse rounded-xl bg-zinc-900" />
+            <div className="aspect-video animate-pulse rounded-xl bg-zinc-900" />
+            <div className="aspect-video animate-pulse rounded-xl bg-zinc-900" />
+          </div>
+        </div>
+      }
+    >
       <HomePage />
-    </>
+    </Suspense>
   );
 }
 </file>
 
 <file path=".gitignore">
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ------------------------------------------------------------------------------
+# 1. Environment & Secrets (احتفظ بـ .env.example كمرجع فقط)
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+!.env.template
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
 
-# dependencies
-/node_modules
-/.pnp
+# ------------------------------------------------------------------------------
+# 2. Node.js / Package Managers / Next.js
+# ------------------------------------------------------------------------------
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -3987,47 +4881,121 @@ export default function Home() {
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Next.js build & cache
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+.swc/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-Thumbs.db
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (احتفظ بملف .env.example كمرجع في المستودع)
-.env*
-!.env.example
-
-# vercel
-.vercel
-
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# docker & local media / volumes
+# Logs & Testing
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+coverage/
+.nyc_output/
+*.lcov
+
+# ------------------------------------------------------------------------------
+# 3. Python / FastAPI / Worker
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+backend/.venv/
+backend/venv/
+
+# Python packaging, testing & linters
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+pip-wheel-metadata/
+
+# ------------------------------------------------------------------------------
+# 4. Docker & Local Infrastructure Volumes
+# ------------------------------------------------------------------------------
 docker-compose.override.yml
+compose.override.yml
+docker-data/
+postgres_data/
+redis_data/
+rustfs_data/
+meili_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# ------------------------------------------------------------------------------
+# 5. Media, Uploads & HLS Streaming Artifacts
+# ------------------------------------------------------------------------------
+tmp/
 /tmp/
+uploads/
 /uploads/
+media/
+temp_media/
+hls/
+
+# Video & Streaming files
 *.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.flv
 *.m3u8
-*.ts
-!src/**/*.ts
-.env
+*.mpd
+*.m4s
+
+# تجاهل مقاطع الفيديو (MPEG-TS) داخل مجلدات الوسائط فقط دون المساس بملفات TypeScript
+/uploads/**/*.ts
+/tmp/**/*.ts
+/media/**/*.ts
+/hls/**/*.ts
+backend/tmp/**/*.ts
+segment_*.ts
+
+# ------------------------------------------------------------------------------
+# 6. IDEs, Editors & OS Junk
+# ------------------------------------------------------------------------------
+# VS Code (تجاهل الإعدادات الشخصية مع إمكانية مشاركة extensions/settings عند الحاجة)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS / Windows / Linux
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.log
 </file>
 
 <file path="package.json">

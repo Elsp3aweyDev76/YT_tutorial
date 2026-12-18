@@ -1,4 +1,4 @@
-services:
+﻿services:
   postgres:
     image: postgres:16-alpine
     container_name: yt_postgres
@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yt_secret_pass}
       POSTGRES_DB: ${POSTGRES_DB:-yt_platform}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -29,7 +29,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -48,8 +48,8 @@ services:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfssecret}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - rustfs_data:/data
     networks:
@@ -63,7 +63,7 @@ services:
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-yt_master_key_change_me}
       MEILI_ENV: ${MEILI_ENV:-development}
     ports:
-      - "7700:7700"
+      - "127.0.0.1:7700:7700"
     volumes:
       - meili_data:/meili_data
     healthcheck:
@@ -83,7 +83,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-yt_admin}:${POSTGRES_PASSWORD:-yt_secret_pass}@postgres:5432/${POSTGRES_DB:-yt_platform}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-yt_admin}:${POSTGRES_PASSWORD:-yt_secret_pass}@postgres:5432/${POSTGRES_DB:-yt_platform}
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT_URL: http://rustfs:9000
       S3_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
@@ -91,8 +91,11 @@ services:
       S3_BUCKET_NAME: ${S3_BUCKET_NAME:-videos}
       MEILI_URL: http://meilisearch:7700
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-yt_master_key_change_me}
+      CLERK_ISSUER: ${CLERK_ISSUER:-}
+      CLERK_JWKS_URL: ${CLERK_JWKS_URL:-}
+      CLERK_AUDIENCE: ${CLERK_AUDIENCE:-}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app
       - temp_media:/tmp/media
@@ -117,7 +120,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-yt_admin}:${POSTGRES_PASSWORD:-yt_secret_pass}@postgres:5432/${POSTGRES_DB:-yt_platform}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-yt_admin}:${POSTGRES_PASSWORD:-yt_secret_pass}@postgres:5432/${POSTGRES_DB:-yt_platform}
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT_URL: http://rustfs:9000
       S3_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
@@ -138,7 +141,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: .
       dockerfile: Dockerfile
     container_name: yt_frontend
     restart: unless-stopped
@@ -147,9 +150,9 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
-      - ./frontend:/app
+      - .:/app
       - /app/node_modules
       - /app/.next
     depends_on:
