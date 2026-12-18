@@ -17,89 +17,12 @@ import {
   Play,
 } from "lucide-react";
 import { Video } from "@/types/video";
-
-const MOCK_VIDEOS: Video[] = [
-  {
-    id: "1",
-    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
-    description:
-      "في هذا الدرس العملي سنبني معاً منصة بث فيديو متكاملة تدعم اللغة العربية (RTL) من الصفر:\n\n• إعداد الواجهة الأمامية باستخدام Next.js App Router و Tailwind CSS.\n• تصميم شريط تنقل ذكي وقائمة جانبية قابلة للطي.\n• تجهيز تخزين الملفات المحلي عبر RustFS و Docker Compose.\n• بث الفيديو بجودات متعددة عبر بروتوكول HLS و FFmpeg.\n\nشاركنا رأيك أو أسئلتك في التعليقات!",
-    category: "برمجة وتقنية",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 14200,
-    createdAt: "منذ يومين",
-    duration: "18:45",
-    channel: {
-      id: "c1",
-      name: "أكاديمية البرمجة",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
-      subscribersCount: 5200,
-    },
-  },
-  {
-    id: "2",
-    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
-    description:
-      "شرح تفصيلي لبروتوكول HTTP Live Streaming وكيفية تحويل ملف MP4 إلى مقاطع .ts وملف .m3u8 مع دعم تعدد الجودات (Adaptive Bitrate).",
-    category: "تصميم الأنظمة",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 8900,
-    createdAt: "منذ 5 أيام",
-    duration: "24:10",
-    channel: {
-      id: "c2",
-      name: "معمارية البرمجيات",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
-      subscribersCount: 12400,
-    },
-  },
-  {
-    id: "3",
-    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
-    description:
-      "تعلم كيفية تشغيل PostgreSQL و Redis و RustFS داخل حاويات معزولة مع حفظ البيانات عبر Volumes.",
-    category: "تطوير الويب",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 31500,
-    createdAt: "منذ أسبوع",
-    duration: "32:05",
-    channel: {
-      id: "c3",
-      name: "سحابة المطورين",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
-      subscribersCount: 28000,
-    },
-  },
-  {
-    id: "4",
-    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
-    description:
-      "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية الحديثة مع أمثلة واقعية.",
-    category: "ذكاء اصطناعي",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 45100,
-    createdAt: "منذ أسبوعين",
-    duration: "15:20",
-    channel: {
-      id: "c4",
-      name: "مختبر AI",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
-      subscribersCount: 41000,
-    },
-  },
-];
+import {
+  LIBRARY_STORAGE_KEYS,
+  MOCK_VIDEOS,
+  readStoredIds,
+  writeStoredIds,
+} from "@/data/videos";
 
 interface CommentItem {
   id: string;
@@ -139,32 +62,53 @@ function formatCount(num: number) {
   return num.toString();
 }
 
-interface WatchClientProps {
-  videoId: string;
+function toggleStoredId(key: string, id: string): boolean {
+  const current = readStoredIds(key);
+  const exists = current.includes(id);
+  const next = exists
+    ? current.filter((item) => item !== id)
+    : [id, ...current];
+  writeStoredIds(key, next);
+  return !exists;
 }
 
-export default function WatchClient({ videoId }: WatchClientProps) {
+interface WatchPlayerViewProps {
+  currentVideo: Video;
+  suggestedVideos: Video[];
+}
+
+function WatchPlayerView({
+  currentVideo,
+  suggestedVideos,
+}: WatchPlayerViewProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const currentVideo = useMemo(
-    () => MOCK_VIDEOS.find((v) => v.id === videoId) ?? MOCK_VIDEOS[0],
-    [videoId],
+  const [liked, setLiked] = useState<boolean>(() =>
+    readStoredIds(LIBRARY_STORAGE_KEYS.liked).includes(currentVideo.id),
   );
-
-  const suggestedVideos = useMemo(
-    () => MOCK_VIDEOS.filter((v) => v.id !== currentVideo.id),
-    [currentVideo.id],
-  );
-
-  const [liked, setLiked] = useState(false);
   const [disliked, setDisliked] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [subscribed, setSubscribed] = useState<boolean>(() =>
+    readStoredIds(LIBRARY_STORAGE_KEYS.subscriptions).includes(
+      currentVideo.channel.id,
+    ),
+  );
+  const [saved, setSaved] = useState<boolean>(() =>
+    readStoredIds(LIBRARY_STORAGE_KEYS.saved).includes(currentVideo.id),
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   const [comments, setComments] = useState<CommentItem[]>(INITIAL_COMMENTS);
   const [newComment, setNewComment] = useState("");
+
+  useEffect(() => {
+    const previousHistory = readStoredIds(LIBRARY_STORAGE_KEYS.history);
+    const updatedHistory = [
+      currentVideo.id,
+      ...previousHistory.filter((id) => id !== currentVideo.id),
+    ].slice(0, 30);
+    writeStoredIds(LIBRARY_STORAGE_KEYS.history, updatedHistory);
+  }, [currentVideo.id]);
 
   useEffect(() => {
     const videoEl = videoRef.current;
@@ -190,13 +134,45 @@ export default function WatchClient({ videoId }: WatchClientProps) {
   const likeCount = 1240 + (liked ? 1 : 0);
 
   const handleToggleLike = () => {
-    setLiked((prev) => !prev);
-    if (disliked) setDisliked(false);
+    const nextLiked = toggleStoredId(
+      LIBRARY_STORAGE_KEYS.liked,
+      currentVideo.id,
+    );
+    setLiked(nextLiked);
+    if (nextLiked && disliked) {
+      setDisliked(false);
+    }
   };
 
   const handleToggleDislike = () => {
-    setDisliked((prev) => !prev);
-    if (liked) setLiked(false);
+    setDisliked((prev) => {
+      const nextDisliked = !prev;
+      if (nextDisliked && liked) {
+        const current = readStoredIds(LIBRARY_STORAGE_KEYS.liked);
+        writeStoredIds(
+          LIBRARY_STORAGE_KEYS.liked,
+          current.filter((id) => id !== currentVideo.id),
+        );
+        setLiked(false);
+      }
+      return nextDisliked;
+    });
+  };
+
+  const handleToggleSubscribe = () => {
+    const nextSubscribed = toggleStoredId(
+      LIBRARY_STORAGE_KEYS.subscriptions,
+      currentVideo.channel.id,
+    );
+    setSubscribed(nextSubscribed);
+  };
+
+  const handleToggleSave = () => {
+    const nextSaved = toggleStoredId(
+      LIBRARY_STORAGE_KEYS.saved,
+      currentVideo.id,
+    );
+    setSaved(nextSaved);
   };
 
   const handleShare = async () => {
@@ -291,7 +267,7 @@ export default function WatchClient({ videoId }: WatchClientProps) {
 
               <button
                 type="button"
-                onClick={() => setSubscribed((prev) => !prev)}
+                onClick={handleToggleSubscribe}
                 className={`mr-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                   subscribed
                     ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
@@ -351,7 +327,7 @@ export default function WatchClient({ videoId }: WatchClientProps) {
 
               <button
                 type="button"
-                onClick={() => setSaved((prev) => !prev)}
+                onClick={handleToggleSave}
                 className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
                   saved
                     ? "border-red-500/40 bg-red-600/15 text-red-300"
@@ -531,5 +507,29 @@ export default function WatchClient({ videoId }: WatchClientProps) {
         </div>
       </aside>
     </div>
+  );
+}
+
+interface WatchClientProps {
+  videoId: string;
+}
+
+export default function WatchClient({ videoId }: WatchClientProps) {
+  const currentVideo = useMemo(
+    () => MOCK_VIDEOS.find((v) => v.id === videoId) ?? MOCK_VIDEOS[0],
+    [videoId],
+  );
+
+  const suggestedVideos = useMemo(
+    () => MOCK_VIDEOS.filter((v) => v.id !== currentVideo.id),
+    [currentVideo.id],
+  );
+
+  return (
+    <WatchPlayerView
+      key={currentVideo.id}
+      currentVideo={currentVideo}
+      suggestedVideos={suggestedVideos}
+    />
   );
 }

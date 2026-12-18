@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
 import {
   Search,
@@ -34,9 +34,15 @@ const TRENDING_SEARCHES = [
 
 export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+
   const { isSignedIn, isLoaded, user } = useUser();
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [draftQuery, setDraftQuery] = useState("");
+  const [isEditingSearch, setIsEditingSearch] = useState(false);
+  const searchQuery = isEditingSearch ? draftQuery : urlQuery;
+
   const [recentSearches, setRecentSearches] = useState<string[]>([
     "HLS streaming",
     "PostgreSQL و Redis",
@@ -91,6 +97,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
         searchInputRef.current?.focus();
         setIsSearchFocused(true);
       } else if (e.key === "Escape") {
+        setIsEditingSearch(false);
         setIsSearchFocused(false);
         setShowNotifications(false);
         setShowProfileMenu(false);
@@ -109,6 +116,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
         searchContainerRef.current &&
         !searchContainerRef.current.contains(target)
       ) {
+        setIsEditingSearch(false);
         setIsSearchFocused(false);
       }
       if (
@@ -128,6 +136,7 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
 
   const executeSearch = (rawQuery: string) => {
     const trimmed = rawQuery.trim();
+    setIsEditingSearch(false);
     setIsSearchFocused(false);
     setMobileSearchOpen(false);
 
@@ -152,9 +161,12 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
   };
 
   const handleClearSearch = () => {
-    setSearchQuery("");
+    setDraftQuery("");
+    setIsEditingSearch(false);
     if (onSearch) {
       onSearch("");
+    } else if (urlQuery) {
+      router.push("/");
     }
     searchInputRef.current?.focus();
   };
@@ -182,7 +194,10 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
         <div className="flex h-full items-center gap-2">
           <button
             type="button"
-            onClick={() => setMobileSearchOpen(false)}
+            onClick={() => {
+              setIsEditingSearch(false);
+              setMobileSearchOpen(false);
+            }}
             aria-label="رجوع"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-white"
           >
@@ -195,7 +210,10 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
               type="text"
               autoFocus
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setDraftQuery(e.target.value);
+                setIsEditingSearch(true);
+              }}
               placeholder="ابحث في StreamTube..."
               className="h-10 w-full rounded-r-full border border-zinc-700 bg-zinc-900 px-4 text-sm text-white placeholder-zinc-400 focus:border-red-500 focus:outline-none"
             />
@@ -249,7 +267,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                   value={searchQuery}
                   onFocus={() => setIsSearchFocused(true)}
                   onChange={(e) => {
-                    setSearchQuery(e.target.value);
+                    setDraftQuery(e.target.value);
+                    setIsEditingSearch(true);
                     setIsSearchFocused(true);
                   }}
                   placeholder="ابحث عن فيديوهات أو قنوات..."
@@ -297,7 +316,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                           key={item}
                           type="button"
                           onClick={() => {
-                            setSearchQuery(item);
+                            setDraftQuery(item);
+                            setIsEditingSearch(false);
                             executeSearch(item);
                           }}
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm text-zinc-200 transition-colors hover:bg-zinc-800"
@@ -339,7 +359,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                             <button
                               type="button"
                               onClick={() => {
-                                setSearchQuery(item);
+                                setDraftQuery(item);
+                                setIsEditingSearch(false);
                                 executeSearch(item);
                               }}
                               className="flex flex-1 items-center gap-3 text-right text-sm text-zinc-200"
@@ -373,7 +394,8 @@ export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
                           key={item}
                           type="button"
                           onClick={() => {
-                            setSearchQuery(item);
+                            setDraftQuery(item);
+                            setIsEditingSearch(false);
                             executeSearch(item);
                           }}
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm text-zinc-200 transition-colors hover:bg-zinc-800"

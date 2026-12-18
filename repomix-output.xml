@@ -1,0 +1,4074 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+public/
+  file.svg
+  globe.svg
+  next.svg
+  vercel.svg
+  window.svg
+src/
+  app/
+    sign-in/
+      [[...sign-in]]/
+        page.tsx
+    upload/
+      page.tsx
+    watch/
+      [id]/
+        page.tsx
+    favicon.ico
+    globals.css
+    layout.tsx
+    page.tsx
+  components/
+    ui/
+      button.tsx
+      input.tsx
+      separator.tsx
+      sheet.tsx
+      sidebar.tsx
+      skeleton.tsx
+      tooltip.tsx
+    HomePage.tsx
+    Navbar.tsx
+    Sidebar.tsx
+    WatchClient.tsx
+  hooks/
+    use-mobile.ts
+  lib/
+    utils.ts
+  types/
+    video.ts
+  proxy.ts
+.gitignore
+AGENTS.md
+components.json
+docker-compose.yml
+Dockerfile
+eslint.config.mjs
+package.json
+README.md
+tsconfig.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="public/file.svg">
+<svg fill="none" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 13.5V5.41a1 1 0 0 0-.3-.7L9.8.29A1 1 0 0 0 9.08 0H1.5v13.5A2.5 2.5 0 0 0 4 16h8a2.5 2.5 0 0 0 2.5-2.5m-1.5 0v-7H8v-5H3v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1M9.5 5V2.12L12.38 5zM5.13 5h-.62v1.25h2.12V5zm-.62 3h7.12v1.25H4.5zm.62 3h-.62v1.25h7.12V11z" clip-rule="evenodd" fill="#666" fill-rule="evenodd"/></svg>
+</file>
+
+<file path="public/globe.svg">
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g clip-path="url(#a)"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.27 14.1a6.5 6.5 0 0 0 3.67-3.45q-1.24.21-2.7.34-.31 1.83-.97 3.1M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.48-1.52a7 7 0 0 1-.96 0H7.5a4 4 0 0 1-.84-1.32q-.38-.89-.63-2.08a40 40 0 0 0 3.92 0q-.25 1.2-.63 2.08a4 4 0 0 1-.84 1.31zm2.94-4.76q1.66-.15 2.95-.43a7 7 0 0 0 0-2.58q-1.3-.27-2.95-.43a18 18 0 0 1 0 3.44m-1.27-3.54a17 17 0 0 1 0 3.64 39 39 0 0 1-4.3 0 17 17 0 0 1 0-3.64 39 39 0 0 1 4.3 0m1.1-1.17q1.45.13 2.69.34a6.5 6.5 0 0 0-3.67-3.44q.65 1.26.98 3.1M8.48 1.5l.01.02q.41.37.84 1.31.38.89.63 2.08a40 40 0 0 0-3.92 0q.25-1.2.63-2.08a4 4 0 0 1 .85-1.32 7 7 0 0 1 .96 0m-2.75.4a6.5 6.5 0 0 0-3.67 3.44 29 29 0 0 1 2.7-.34q.31-1.83.97-3.1M4.58 6.28q-1.66.16-2.95.43a7 7 0 0 0 0 2.58q1.3.27 2.95.43a18 18 0 0 1 0-3.44m.17 4.71q-1.45-.12-2.69-.34a6.5 6.5 0 0 0 3.67 3.44q-.65-1.27-.98-3.1" fill="#666"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>
+</file>
+
+<file path="public/next.svg">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 394 80"><path fill="#000" d="M262 0h68.5v12.7h-27.2v66.6h-13.6V12.7H262V0ZM149 0v12.7H94v20.4h44.3v12.6H94v21h55v12.6H80.5V0h68.7zm34.3 0h-17.8l63.8 79.4h17.9l-32-39.7 32-39.6h-17.9l-23 28.6-23-28.6zm18.3 56.7-9-11-27.1 33.7h17.8l18.3-22.7z"/><path fill="#000" d="M81 79.3 17 0H0v79.3h13.6V17l50.2 62.3H81Zm252.6-.4c-1 0-1.8-.4-2.5-1s-1.1-1.6-1.1-2.6.3-1.8 1-2.5 1.6-1 2.6-1 1.8.3 2.5 1a3.4 3.4 0 0 1 .6 4.3 3.7 3.7 0 0 1-3 1.8zm23.2-33.5h6v23.3c0 2.1-.4 4-1.3 5.5a9.1 9.1 0 0 1-3.8 3.5c-1.6.8-3.5 1.3-5.7 1.3-2 0-3.7-.4-5.3-1s-2.8-1.8-3.7-3.2c-.9-1.3-1.4-3-1.4-5h6c.1.8.3 1.6.7 2.2s1 1.2 1.6 1.5c.7.4 1.5.5 2.4.5 1 0 1.8-.2 2.4-.6a4 4 0 0 0 1.6-1.8c.3-.8.5-1.8.5-3V45.5zm30.9 9.1a4.4 4.4 0 0 0-2-3.3 7.5 7.5 0 0 0-4.3-1.1c-1.3 0-2.4.2-3.3.5-.9.4-1.6 1-2 1.6a3.5 3.5 0 0 0-.3 4c.3.5.7.9 1.3 1.2l1.8 1 2 .5 3.2.8c1.3.3 2.5.7 3.7 1.2a13 13 0 0 1 3.2 1.8 8.1 8.1 0 0 1 3 6.5c0 2-.5 3.7-1.5 5.1a10 10 0 0 1-4.4 3.5c-1.8.8-4.1 1.2-6.8 1.2-2.6 0-4.9-.4-6.8-1.2-2-.8-3.4-2-4.5-3.5a10 10 0 0 1-1.7-5.6h6a5 5 0 0 0 3.5 4.6c1 .4 2.2.6 3.4.6 1.3 0 2.5-.2 3.5-.6 1-.4 1.8-1 2.4-1.7a4 4 0 0 0 .8-2.4c0-.9-.2-1.6-.7-2.2a11 11 0 0 0-2.1-1.4l-3.2-1-3.8-1c-2.8-.7-5-1.7-6.6-3.2a7.2 7.2 0 0 1-2.4-5.7 8 8 0 0 1 1.7-5 10 10 0 0 1 4.3-3.5c2-.8 4-1.2 6.4-1.2 2.3 0 4.4.4 6.2 1.2 1.8.8 3.2 2 4.3 3.4 1 1.4 1.5 3 1.5 5h-5.8z"/></svg>
+</file>
+
+<file path="public/vercel.svg">
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1155 1000"><path d="m577.3 0 577.4 1000H0z" fill="#fff"/></svg>
+</file>
+
+<file path="public/window.svg">
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 2.5h13v10a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM0 1h16v11.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5zm3.75 4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M7 4.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m1.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5" fill="#666"/></svg>
+</file>
+
+<file path="src/app/sign-in/[[...sign-in]]/page.tsx">
+import { Suspense } from "react";
+import { SignIn } from "@clerk/nextjs";
+
+export default function SignInPage() {
+  return (
+    <div
+      dir="rtl"
+      className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-zinc-950 px-4 py-10"
+    >
+      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow-2xl">
+        <Suspense
+          fallback={
+            <div className="h-96 w-full animate-pulse rounded-xl bg-zinc-900" />
+          }
+        >
+          <SignIn
+            appearance={{
+              elements: {
+                rootBox: "w-full",
+                cardBox: "w-full shadow-none",
+                card: "w-full bg-zinc-900 border border-zinc-800 text-white shadow-none",
+                headerTitle: "text-white font-bold",
+                headerSubtitle: "text-zinc-400",
+                socialButtonsBlockButton:
+                  "bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700",
+                socialButtonsBlockButtonText: "text-white font-medium",
+                dividerLine: "bg-zinc-800",
+                dividerText: "text-zinc-400",
+                formFieldLabel: "text-zinc-200",
+                formFieldInput:
+                  "bg-zinc-950 border-zinc-800 text-white focus:border-red-500",
+                formButtonPrimary:
+                  "bg-red-600 hover:bg-red-500 text-white font-semibold",
+                footerActionLink: "text-red-400 hover:text-red-300",
+                identityPreviewText: "text-white",
+                identityPreviewEditButton: "text-red-400",
+              },
+            }}
+          />
+        </Suspense>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/app/upload/page.tsx">
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Upload,
+  Film,
+  Image as ImageIcon,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  ArrowRight,
+  Sparkles,
+} from "lucide-react";
+
+const CATEGORIES = [
+  "برمجة وتقنية",
+  "تصميم الأنظمة",
+  "ذكاء اصطناعي",
+  "تطوير الويب",
+  "ألعاب فيديو",
+  "بودكاست",
+];
+
+type UploadStatus = "idle" | "uploading" | "success" | "error";
+
+function formatFileSize(bytes: number) {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function formatDuration(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "00:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export default function UploadPage() {
+  const router = useRouter();
+
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
+  const [detectedDuration, setDetectedDuration] = useState<string>("00:00");
+
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState<string | null>(
+    null,
+  );
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [visibility, setVisibility] = useState<"public" | "unlisted">("public");
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [status, setStatus] = useState<UploadStatus>("idle");
+  const [progress, setProgress] = useState<number>(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [createdVideoId, setCreatedVideoId] = useState<string | null>(null);
+
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
+  const thumbInputRef = useRef<HTMLInputElement | null>(null);
+  const xhrRef = useRef<XMLHttpRequest | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
+      if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+      xhrRef.current?.abort();
+    };
+  }, [videoPreviewUrl, thumbnailPreviewUrl]);
+
+  const handleSelectVideo = (file: File | undefined) => {
+    if (!file) return;
+    setErrorMessage(null);
+
+    if (!file.type.startsWith("video/")) {
+      setErrorMessage("يرجى اختيار ملف فيديو صالح (مثل MP4 أو WebM أو MOV).");
+      return;
+    }
+
+    if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
+    const objectUrl = URL.createObjectURL(file);
+
+    setVideoFile(file);
+    setVideoPreviewUrl(objectUrl);
+    setStatus("idle");
+    setProgress(0);
+
+    if (!title.trim()) {
+      const cleanName = file.name
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[_-]+/g, " ");
+      setTitle(cleanName);
+    }
+  };
+
+  const handleSelectThumbnail = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrorMessage("يرجى اختيار صورة مصغرة صالحة (PNG أو JPG أو WebP).");
+      return;
+    }
+    if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+    setThumbnailFile(file);
+    setThumbnailPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const droppedFile = e.dataTransfer.files?.[0];
+    handleSelectVideo(droppedFile);
+  };
+
+  const handleCancelUpload = () => {
+    xhrRef.current?.abort();
+    xhrRef.current = null;
+    setStatus("idle");
+    setProgress(0);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (!videoFile) {
+      setErrorMessage("اختر ملف فيديو أولاً قبل بدء الرفع.");
+      return;
+    }
+    if (!title.trim()) {
+      setErrorMessage("أدخل عنواناً واضحاً للفيديو.");
+      return;
+    }
+
+    setStatus("uploading");
+    setProgress(0);
+
+    const formData = new FormData();
+    formData.append("video", videoFile);
+    if (thumbnailFile) formData.append("thumbnail", thumbnailFile);
+    formData.append("title", title.trim());
+    formData.append("description", description.trim());
+    formData.append("category", category);
+    formData.append("visibility", visibility);
+
+    // إذا كان هناك API جاهز (/api/videos/upload) سيرسل عبر XHR مع تقدم حقيقي،
+    // وإلا نُشغّل محاكاة تقدم سلسة حتى تربط الباك إند / RustFS.
+    const xhr = new XMLHttpRequest();
+    xhrRef.current = xhr;
+
+    let simulatedTimer: ReturnType<typeof setInterval> | null = null;
+
+    const startSimulatedFallback = () => {
+      simulatedTimer = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 100) {
+            if (simulatedTimer) clearInterval(simulatedTimer);
+            setStatus("success");
+            setCreatedVideoId("new-video");
+            return 100;
+          }
+          return Math.min(100, prev + 8);
+        });
+      }, 180);
+    };
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        const pct = Math.round((event.loaded / event.total) * 100);
+        setProgress(pct);
+      }
+    };
+
+    xhr.onload = () => {
+      if (simulatedTimer) clearInterval(simulatedTimer);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        setProgress(100);
+        setStatus("success");
+        try {
+          const data = JSON.parse(xhr.responseText);
+          setCreatedVideoId(data?.id ?? "new-video");
+        } catch {
+          setCreatedVideoId("new-video");
+        }
+      } else if (xhr.status === 404) {
+        // لم يُنشأ endpoint الرفع بعد؛ نكمل بمحاكاة الرفع محلياً
+        startSimulatedFallback();
+      } else {
+        setStatus("error");
+        setErrorMessage("تعذر إتمام رفع الفيديو، حاول مرة أخرى.");
+      }
+    };
+
+    xhr.onerror = () => {
+      if (simulatedTimer) clearInterval(simulatedTimer);
+      startSimulatedFallback();
+    };
+
+    xhr.onabort = () => {
+      if (simulatedTimer) clearInterval(simulatedTimer);
+    };
+
+    xhr.open("POST", "/api/videos/upload");
+    xhr.send(formData);
+  };
+
+  return (
+    <div
+      dir="rtl"
+      className="mx-auto w-full max-w-6xl px-4 py-6 text-white sm:px-6"
+    >
+      {/* ترويسة الصفحة */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800/80 pb-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>استوديو StreamTube</span>
+          </div>
+          <h1 className="mt-2 text-xl font-bold sm:text-2xl">رفع فيديو جديد</h1>
+          <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+            ارفع ملف الفيديو وحدد بياناته ليتم تجهيزه للبث عبر HLS والتخزين
+            المحلي.
+          </p>
+        </div>
+
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white sm:text-sm"
+        >
+          <ArrowRight className="h-4 w-4" />
+          <span>العودة للرئيسية</span>
+        </Link>
+      </div>
+
+      {/* رسائل الخطأ أو النجاح */}
+      {errorMessage && (
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-red-500/40 bg-red-950/30 px-4 py-3 text-sm text-red-200">
+          <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
+          <span className="flex-1">{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            aria-label="إغلاق التنبيه"
+            className="rounded-lg p-1 text-red-300 hover:bg-red-900/40"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {status === "success" && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 px-5 py-4 text-emerald-100">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+            <div>
+              <p className="text-sm font-semibold">تم رفع الفيديو بنجاح!</p>
+              <p className="text-xs text-emerald-300/80">
+                الفيديو جاهز للمعاينة أو إرسال مهمة التقطيع والمعالجة.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {createdVideoId && (
+              <button
+                type="button"
+                onClick={() => router.push(`/watch/${createdVideoId}`)}
+                className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-400"
+              >
+                معاينة صفحة المشاهدة
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("idle");
+                setProgress(0);
+                setVideoFile(null);
+                setVideoPreviewUrl(null);
+                setThumbnailFile(null);
+                setThumbnailPreviewUrl(null);
+                setTitle("");
+                setDescription("");
+              }}
+              className="rounded-xl border border-emerald-500/30 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-emerald-200 hover:bg-zinc-800"
+            >
+              رفع فيديو آخر
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* شريط التقدم أثناء الرفع */}
+      {status === "uploading" && (
+        <div className="mb-6 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
+          <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
+            <span className="font-medium text-zinc-200">
+              جاري رفع &ldquo;{videoFile?.name}&rdquo;...
+            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-bold text-red-400">{progress}%</span>
+              <button
+                type="button"
+                onClick={handleCancelUpload}
+                className="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-white"
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className="h-full rounded-full bg-linear-to-l from-red-500 to-red-600 transition-all duration-200"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+      >
+        {/* العمود الأيمن: منطقة اختيار ومعاينة الفيديو */}
+        <div className="space-y-4 lg:col-span-6">
+          <input
+            ref={videoInputRef}
+            type="file"
+            accept="video/*"
+            onChange={(e) => handleSelectVideo(e.target.files?.[0])}
+            className="hidden"
+          />
+
+          {!videoPreviewUrl ? (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              onClick={() => videoInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  videoInputRef.current?.click();
+                }
+              }}
+              className={`flex min-h-80 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-all ${
+                isDragging
+                  ? "border-red-500 bg-red-500/10"
+                  : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900"
+              }`}
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-600/15 text-red-400">
+                <Upload className="h-7 w-7" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-white sm:text-base">
+                  اسحب ملف الفيديو وأفلته هنا، أو اضغط للاختيار
+                </p>
+                <p className="mt-1 text-xs text-zinc-400">
+                  يدعم MP4 و WebM و MOV — سيتم عرض معاينة فورية قبل الرفع
+                </p>
+              </div>
+              <span className="mt-1 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-zinc-200">
+                اختيار ملف فيديو
+              </span>
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70">
+              <div className="relative aspect-video w-full bg-black">
+                <video
+                  src={videoPreviewUrl}
+                  controls
+                  onLoadedMetadata={(e) => {
+                    setDetectedDuration(
+                      formatDuration(e.currentTarget.duration),
+                    );
+                  }}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Film className="h-4 w-4 shrink-0 text-red-400" />
+                    <p className="truncate text-sm font-semibold text-white">
+                      {videoFile?.name}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    الحجم: {videoFile ? formatFileSize(videoFile.size) : "—"} •
+                    المدة: {detectedDuration}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => videoInputRef.current?.click()}
+                  className="rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+                >
+                  تغيير الفيديو
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* الصورة المصغرة (اختياري) */}
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <label className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-200">
+                <ImageIcon className="h-4 w-4 text-red-400" />
+                <span>الصورة المصغرة (Thumbnail)</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => thumbInputRef.current?.click()}
+                className="text-xs font-medium text-red-400 hover:text-red-300"
+              >
+                {thumbnailFile ? "تغيير الصورة" : "رفع صورة"}
+              </button>
+            </div>
+
+            <input
+              ref={thumbInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleSelectThumbnail(e.target.files?.[0])}
+              className="hidden"
+            />
+
+            {thumbnailPreviewUrl ? (
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+                <img
+                  src={thumbnailPreviewUrl}
+                  alt="معاينة الصورة المصغرة"
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    URL.revokeObjectURL(thumbnailPreviewUrl);
+                    setThumbnailPreviewUrl(null);
+                    setThumbnailFile(null);
+                  }}
+                  aria-label="إزالة الصورة المصغرة"
+                  className="absolute top-2 left-2 rounded-lg bg-black/75 p-1.5 text-zinc-200 hover:bg-black hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <p className="text-xs text-zinc-400">
+                اختياري: إذا لم ترفع صورة، يمكن توليد غلاف تلقائي لاحقاً أثناء
+                معالجة الفيديو.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* العمود الأيسر: تفاصيل الفيديو والإعدادات */}
+        <div className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 lg:col-span-6">
+          <div>
+            <label
+              htmlFor="video-title"
+              className="mb-1.5 block text-sm font-medium text-zinc-200"
+            >
+              عنوان الفيديو *
+            </label>
+            <input
+              id="video-title"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="مثال: شرح إعداد RustFS مع Docker Compose"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="video-description"
+              className="mb-1.5 block text-sm font-medium text-zinc-200"
+            >
+              الوصف
+            </label>
+            <textarea
+              id="video-description"
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="اكتب ملخصاً لمحتوى الفيديو والروابط أو الأدوات المستخدمة..."
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="video-category"
+                className="mb-1.5 block text-sm font-medium text-zinc-200"
+              >
+                التصنيف
+              </label>
+              <select
+                id="video-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="video-visibility"
+                className="mb-1.5 block text-sm font-medium text-zinc-200"
+              >
+                الخصوصية
+              </label>
+              <select
+                id="video-visibility"
+                value={visibility}
+                onChange={(e) =>
+                  setVisibility(e.target.value as "public" | "unlisted")
+                }
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none"
+              >
+                <option value="public">عام (يظهر في الصفحة الرئيسية)</option>
+                <option value="unlisted">غير مدرج (عبر الرابط فقط)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="pt-3">
+            <button
+              type="submit"
+              disabled={status === "uploading"}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Upload className="h-4 w-4" />
+              <span>
+                {status === "uploading"
+                  ? `جاري الرفع (${progress}%)...`
+                  : "نشر ورفع الفيديو"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
+</file>
+
+<file path="src/app/watch/[id]/page.tsx">
+import { Suspense } from "react";
+import WatchClient from "@/components/WatchClient";
+
+interface WatchPageProps {
+  params: Promise<{ id: string }>;
+}
+
+async function WatchContent({ params }: WatchPageProps) {
+  const { id } = await params;
+  return <WatchClient videoId={id} />;
+}
+
+function WatchFallback() {
+  return (
+    <div
+      dir="rtl"
+      className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12"
+    >
+      <div className="space-y-4 lg:col-span-8">
+        <div className="aspect-video w-full animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900" />
+        <div className="h-7 w-2/3 animate-pulse rounded-lg bg-zinc-900" />
+        <div className="h-12 w-full animate-pulse rounded-xl bg-zinc-900" />
+        <div className="h-28 w-full animate-pulse rounded-2xl bg-zinc-900" />
+      </div>
+      <div className="space-y-3 lg:col-span-4">
+        <div className="h-5 w-32 animate-pulse rounded bg-zinc-900" />
+        <div className="h-24 w-full animate-pulse rounded-xl bg-zinc-900" />
+        <div className="h-24 w-full animate-pulse rounded-xl bg-zinc-900" />
+        <div className="h-24 w-full animate-pulse rounded-xl bg-zinc-900" />
+      </div>
+    </div>
+  );
+}
+
+export default function WatchPage({ params }: WatchPageProps) {
+  return (
+    <Suspense fallback={<WatchFallback />}>
+      <WatchContent params={params} />
+    </Suspense>
+  );
+}
+</file>
+
+<file path="src/components/ui/button.tsx">
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+
+const buttonVariants = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        outline:
+          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        ghost:
+          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        destructive:
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default:
+          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-8",
+        "icon-xs":
+          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm":
+          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+        "icon-lg": "size-9",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
+}
+
+export { Button, buttonVariants }
+</file>
+
+<file path="src/components/ui/input.tsx">
+import * as React from "react"
+import { Input as InputPrimitive } from "@base-ui/react/input"
+import { cn } from "cn"
+
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return (
+    <InputPrimitive
+      type={type}
+      data-slot="input"
+      className={cn(
+        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { Input }
+</file>
+
+<file path="src/components/ui/separator.tsx">
+"use client"
+
+import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
+import { cn } from "cn"
+
+function Separator({
+  className,
+  orientation = "horizontal",
+  ...props
+}: SeparatorPrimitive.Props) {
+  return (
+    <SeparatorPrimitive
+      data-slot="separator"
+      orientation={orientation}
+      className={cn(
+        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { Separator }
+</file>
+
+<file path="src/components/ui/sheet.tsx">
+"use client"
+
+import * as React from "react"
+import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+import { cn } from "cn"
+
+import { Button } from "@/components/ui/button"
+import { XIcon } from "lucide-react"
+
+function Sheet({ ...props }: SheetPrimitive.Root.Props) {
+  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+}
+
+function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
+  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
+}
+
+function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
+  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
+}
+
+function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
+  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
+}
+
+function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+  return (
+    <SheetPrimitive.Backdrop
+      data-slot="sheet-overlay"
+      className={cn(
+        "fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SheetContent({
+  className,
+  children,
+  side = "right",
+  showCloseButton = true,
+  ...props
+}: SheetPrimitive.Popup.Props & {
+  side?: "top" | "right" | "bottom" | "left"
+  showCloseButton?: boolean
+}) {
+  return (
+    <SheetPortal>
+      <SheetOverlay />
+      <SheetPrimitive.Popup
+        data-slot="sheet-content"
+        data-side={side}
+        className={cn(
+          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          className
+        )}
+        {...props}
+      >
+        {children}
+        {showCloseButton && (
+          <SheetPrimitive.Close
+            data-slot="sheet-close"
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-3 right-3"
+                size="icon-sm"
+              />
+            }
+          >
+            <XIcon
+            />
+            <span className="sr-only">Close</span>
+          </SheetPrimitive.Close>
+        )}
+      </SheetPrimitive.Popup>
+    </SheetPortal>
+  )
+}
+
+function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-header"
+      className={cn("flex flex-col gap-0.5 p-4", className)}
+      {...props}
+    />
+  )
+}
+
+function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-footer"
+      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      {...props}
+    />
+  )
+}
+
+function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+  return (
+    <SheetPrimitive.Title
+      data-slot="sheet-title"
+      className={cn(
+        "font-heading text-base font-medium text-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SheetDescription({
+  className,
+  ...props
+}: SheetPrimitive.Description.Props) {
+  return (
+    <SheetPrimitive.Description
+      data-slot="sheet-description"
+      className={cn("text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  Sheet,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+}
+</file>
+
+<file path="src/components/ui/sidebar.tsx">
+"use client"
+
+import * as React from "react"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+
+import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Separator } from "@/components/ui/separator"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { PanelLeftIcon } from "lucide-react"
+
+const SIDEBAR_COOKIE_NAME = "sidebar_state"
+const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
+const SIDEBAR_WIDTH = "16rem"
+const SIDEBAR_WIDTH_MOBILE = "18rem"
+const SIDEBAR_WIDTH_ICON = "3rem"
+const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+
+type SidebarContextProps = {
+  state: "expanded" | "collapsed"
+  open: boolean
+  setOpen: (open: boolean) => void
+  openMobile: boolean
+  setOpenMobile: (open: boolean) => void
+  isMobile: boolean
+  toggleSidebar: () => void
+}
+
+const SidebarContext = React.createContext<SidebarContextProps | null>(null)
+
+function useSidebar() {
+  const context = React.useContext(SidebarContext)
+  if (!context) {
+    throw new Error("useSidebar must be used within a SidebarProvider.")
+  }
+
+  return context
+}
+
+function SidebarProvider({
+  defaultOpen = true,
+  open: openProp,
+  onOpenChange: setOpenProp,
+  className,
+  style,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  defaultOpen?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const isMobile = useIsMobile()
+  const [openMobile, setOpenMobile] = React.useState(false)
+
+  // This is the internal state of the sidebar.
+  // We use openProp and setOpenProp for control from outside the component.
+  const [_open, _setOpen] = React.useState(defaultOpen)
+  const open = openProp ?? _open
+  const setOpen = React.useCallback(
+    (value: boolean | ((value: boolean) => boolean)) => {
+      const openState = typeof value === "function" ? value(open) : value
+      if (setOpenProp) {
+        setOpenProp(openState)
+      } else {
+        _setOpen(openState)
+      }
+
+      // This sets the cookie to keep the sidebar state.
+      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+    },
+    [setOpenProp, open]
+  )
+
+  // Helper to toggle the sidebar.
+  const toggleSidebar = React.useCallback(() => {
+    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
+  }, [isMobile, setOpen, setOpenMobile])
+
+  // Adds a keyboard shortcut to toggle the sidebar.
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
+        (event.metaKey || event.ctrlKey)
+      ) {
+        event.preventDefault()
+        toggleSidebar()
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [toggleSidebar])
+
+  // We add a state so that we can do data-state="expanded" or "collapsed".
+  // This makes it easier to style the sidebar with Tailwind classes.
+  const state = open ? "expanded" : "collapsed"
+
+  const contextValue = React.useMemo<SidebarContextProps>(
+    () => ({
+      state,
+      open,
+      setOpen,
+      isMobile,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+    }),
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+  )
+
+  return (
+    <SidebarContext.Provider value={contextValue}>
+      <div
+        data-slot="sidebar-wrapper"
+        style={
+          {
+            "--sidebar-width": SIDEBAR_WIDTH,
+            "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+            ...style,
+          } as React.CSSProperties
+        }
+        className={cn(
+          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    </SidebarContext.Provider>
+  )
+}
+
+function Sidebar({
+  side = "right",
+  variant = "sidebar",
+  collapsible = "offcanvas",
+  className,
+  children,
+  dir,
+  ...props
+}: React.ComponentProps<"div"> & {
+  side?: "left" | "right"
+  variant?: "sidebar" | "floating" | "inset"
+  collapsible?: "offcanvas" | "icon" | "none"
+}) {
+  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+
+  if (collapsible === "none") {
+    return (
+      <div
+        data-slot="sidebar"
+        className={cn(
+          "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    )
+  }
+
+  if (isMobile) {
+    return (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+        <SheetContent
+          dir={dir}
+          data-sidebar="sidebar"
+          data-slot="sidebar"
+          data-mobile="true"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          style={
+            {
+              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+            } as React.CSSProperties
+          }
+          side={side}
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Sidebar</SheetTitle>
+            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+          </SheetHeader>
+          <div className="flex h-full w-full flex-col">{children}</div>
+        </SheetContent>
+      </Sheet>
+    )
+  }
+
+  return (
+    <div
+      className="group peer hidden text-sidebar-foreground md:block"
+      data-state={state}
+      data-collapsible={state === "collapsed" ? collapsible : ""}
+      data-variant={variant}
+      data-side={side}
+      data-slot="sidebar"
+    >
+      {/* This is what handles the sidebar gap on desktop */}
+      <div
+        data-slot="sidebar-gap"
+        className={cn(
+          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "group-data-[collapsible=offcanvas]:w-0",
+          "group-data-[side=right]:rotate-180",
+          variant === "floating" || variant === "inset"
+            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
+        )}
+      />
+      <div
+        data-slot="sidebar-container"
+        data-side={side}
+        className={cn(
+          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) md:flex",
+          // Adjust the padding for floating and inset variants.
+          variant === "floating" || variant === "inset"
+            ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+          className
+        )}
+        {...props}
+      >
+        <div
+          data-sidebar="sidebar"
+          data-slot="sidebar-inner"
+          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SidebarTrigger({
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  const { toggleSidebar } = useSidebar()
+
+  return (
+    <Button
+      data-sidebar="trigger"
+      data-slot="sidebar-trigger"
+      variant="ghost"
+      size="icon-sm"
+      className={cn(className)}
+      onClick={(event) => {
+        onClick?.(event)
+        toggleSidebar()
+      }}
+      {...props}
+    >
+      <PanelLeftIcon />
+      <span className="sr-only">Toggle Sidebar</span>
+    </Button>
+  )
+}
+
+function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
+  const { toggleSidebar } = useSidebar()
+
+  return (
+    <button
+      data-sidebar="rail"
+      data-slot="sidebar-rail"
+      aria-label="Toggle Sidebar"
+      tabIndex={-1}
+      onClick={toggleSidebar}
+      title="Toggle Sidebar"
+      className={cn(
+        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:inset-s-1/2 after:w-0.5 hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
+        "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
+        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
+        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
+        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+  return (
+    <main
+      data-slot="sidebar-inset"
+      className={cn(
+        "relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SidebarInput({
+  className,
+  ...props
+}: React.ComponentProps<typeof Input>) {
+  return (
+    <Input
+      data-slot="sidebar-input"
+      data-sidebar="input"
+      className={cn("h-8 w-full bg-background shadow-none", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-header"
+      data-sidebar="header"
+      className={cn("flex flex-col gap-2 p-2", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-footer"
+      data-sidebar="footer"
+      className={cn("flex flex-col gap-2 p-2", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof Separator>) {
+  return (
+    <Separator
+      data-slot="sidebar-separator"
+      data-sidebar="separator"
+      className={cn("mx-2 w-auto bg-sidebar-border", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-content"
+      data-sidebar="content"
+      className={cn(
+        "no-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-group"
+      data-sidebar="group"
+      className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarGroupLabel({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div"> & React.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        className: cn(
+          "flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "sidebar-group-label",
+      sidebar: "group-label",
+    },
+  })
+}
+
+function SidebarGroupAction({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"button"> & React.ComponentProps<"button">) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        className: cn(
+          "absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "sidebar-group-action",
+      sidebar: "group-action",
+    },
+  })
+}
+
+function SidebarGroupContent({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-group-content"
+      data-sidebar="group-content"
+      className={cn("w-full text-sm", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
+  return (
+    <ul
+      data-slot="sidebar-menu"
+      data-sidebar="menu"
+      className={cn("flex w-full min-w-0 flex-col gap-0", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
+  return (
+    <li
+      data-slot="sidebar-menu-item"
+      data-sidebar="menu-item"
+      className={cn("group/menu-item relative", className)}
+      {...props}
+    />
+  )
+}
+
+const sidebarMenuButtonVariants = cva(
+  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  {
+    variants: {
+      variant: {
+        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        outline:
+          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+      },
+      size: {
+        default: "h-8 text-sm",
+        sm: "h-7 text-xs",
+        lg: "h-12 text-sm group-data-[collapsible=icon]:p-0!",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function SidebarMenuButton({
+  render,
+  isActive = false,
+  variant = "default",
+  size = "default",
+  tooltip,
+  className,
+  ...props
+}: useRender.ComponentProps<"button"> &
+  React.ComponentProps<"button"> & {
+    isActive?: boolean
+    tooltip?: string | React.ComponentProps<typeof TooltipContent>
+  } & VariantProps<typeof sidebarMenuButtonVariants>) {
+  const { isMobile, state } = useSidebar()
+  const comp = useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+      },
+      props
+    ),
+    render: !tooltip ? render : <TooltipTrigger render={render} />,
+    state: {
+      slot: "sidebar-menu-button",
+      sidebar: "menu-button",
+      size,
+      active: isActive,
+    },
+  })
+
+  if (!tooltip) {
+    return comp
+  }
+
+  if (typeof tooltip === "string") {
+    tooltip = {
+      children: tooltip,
+    }
+  }
+
+  return (
+    <Tooltip>
+      {comp}
+      <TooltipContent
+        side="right"
+        align="center"
+        hidden={state !== "collapsed" || isMobile}
+        {...tooltip}
+      />
+    </Tooltip>
+  )
+}
+
+function SidebarMenuAction({
+  className,
+  render,
+  showOnHover = false,
+  ...props
+}: useRender.ComponentProps<"button"> &
+  React.ComponentProps<"button"> & {
+    showOnHover?: boolean
+  }) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        className: cn(
+          "absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+          showOnHover &&
+            "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "sidebar-menu-action",
+      sidebar: "menu-action",
+    },
+  })
+}
+
+function SidebarMenuBadge({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-menu-badge"
+      data-sidebar="menu-badge"
+      className={cn(
+        "pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:text-sidebar-accent-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SidebarMenuSkeleton({
+  className,
+  showIcon = false,
+  ...props
+}: React.ComponentProps<"div"> & {
+  showIcon?: boolean
+}) {
+  // Random width between 50 to 90%.
+  const [width] = React.useState(() => {
+    return `${Math.floor(Math.random() * 40) + 50}%`
+  })
+
+  return (
+    <div
+      data-slot="sidebar-menu-skeleton"
+      data-sidebar="menu-skeleton"
+      className={cn("flex h-8 items-center gap-2 rounded-md px-2", className)}
+      {...props}
+    >
+      {showIcon && (
+        <Skeleton
+          className="size-4 rounded-md"
+          data-sidebar="menu-skeleton-icon"
+        />
+      )}
+      <Skeleton
+        className="h-4 max-w-(--skeleton-width) flex-1"
+        data-sidebar="menu-skeleton-text"
+        style={
+          {
+            "--skeleton-width": width,
+          } as React.CSSProperties
+        }
+      />
+    </div>
+  )
+}
+
+function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
+  return (
+    <ul
+      data-slot="sidebar-menu-sub"
+      data-sidebar="menu-sub"
+      className={cn(
+        "mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5 group-data-[collapsible=icon]:hidden",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SidebarMenuSubItem({
+  className,
+  ...props
+}: React.ComponentProps<"li">) {
+  return (
+    <li
+      data-slot="sidebar-menu-sub-item"
+      data-sidebar="menu-sub-item"
+      className={cn("group/menu-sub-item relative", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarMenuSubButton({
+  render,
+  size = "md",
+  isActive = false,
+  className,
+  ...props
+}: useRender.ComponentProps<"a"> &
+  React.ComponentProps<"a"> & {
+    size?: "sm" | "md"
+    isActive?: boolean
+  }) {
+  return useRender({
+    defaultTagName: "a",
+    props: mergeProps<"a">(
+      {
+        className: cn(
+          "flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "sidebar-menu-sub-button",
+      sidebar: "menu-sub-button",
+      size,
+      active: isActive,
+    },
+  })
+}
+
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInput,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
+}
+</file>
+
+<file path="src/components/ui/skeleton.tsx">
+import { cn } from "cn"
+
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="skeleton"
+      className={cn("animate-pulse rounded-md bg-muted", className)}
+      {...props}
+    />
+  )
+}
+
+export { Skeleton }
+</file>
+
+<file path="src/components/ui/tooltip.tsx">
+"use client"
+
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
+import { cn } from "cn"
+
+function TooltipProvider({
+  delay = 0,
+  ...props
+}: TooltipPrimitive.Provider.Props) {
+  return (
+    <TooltipPrimitive.Provider
+      data-slot="tooltip-provider"
+      delay={delay}
+      {...props}
+    />
+  )
+}
+
+function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+}
+
+function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
+  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+}
+
+function TooltipContent({
+  className,
+  side = "top",
+  sideOffset = 4,
+  align = "center",
+  alignOffset = 0,
+  children,
+  ...props
+}: TooltipPrimitive.Popup.Props &
+  Pick<
+    TooltipPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  >) {
+  return (
+    <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+        className="isolate z-50"
+      >
+        <TooltipPrimitive.Popup
+          data-slot="tooltip-content"
+          className={cn(
+            "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            className
+          )}
+          {...props}
+        >
+          {children}
+          <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+        </TooltipPrimitive.Popup>
+      </TooltipPrimitive.Positioner>
+    </TooltipPrimitive.Portal>
+  )
+}
+
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+</file>
+
+<file path="src/components/HomePage.tsx">
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  Flame,
+  Play,
+  Sparkles,
+  Clock,
+  Eye,
+  Upload,
+  RotateCcw,
+  Radio,
+} from "lucide-react";
+import { Video } from "@/types/video";
+
+const CATEGORIES = [
+  { id: "الكل", label: "الكل", icon: Sparkles },
+  { id: "برمجة وتقنية", label: "برمجة وتقنية", icon: Flame },
+  { id: "تصميم الأنظمة", label: "تصميم الأنظمة", icon: Radio },
+  { id: "ذكاء اصطناعي", label: "ذكاء اصطناعي", icon: Sparkles },
+  { id: "تطوير الويب", label: "تطوير الويب", icon: Play },
+  { id: "بودكاست", label: "بودكاست", icon: Clock },
+];
+
+const SORT_OPTIONS = [
+  { id: "recommended", label: "مقترح لك" },
+  { id: "trending", label: "الأكثر مشاهدة" },
+  { id: "newest", label: "الأحدث" },
+] as const;
+
+type SortOption = (typeof SORT_OPTIONS)[number]["id"];
+
+const MOCK_VIDEOS: Video[] = [
+  {
+    id: "1",
+    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
+    description:
+      "شرح عملي لبناء نظام بث فيديو متكامل مع دعم التقطيع والبث السريع.",
+    category: "برمجة وتقنية",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 14200,
+    createdAt: "منذ يومين",
+    duration: "18:45",
+    channel: {
+      id: "c1",
+      name: "أكاديمية البرمجة",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+      subscribersCount: 5200,
+    },
+  },
+  {
+    id: "2",
+    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
+    description: "تعمق في تقنيات البث التكيفي والترميز وجودة العرض المتعددة.",
+    category: "تصميم الأنظمة",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 8900,
+    createdAt: "منذ 5 أيام",
+    duration: "24:10",
+    channel: {
+      id: "c2",
+      name: "معمارية البرمجيات",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
+      subscribersCount: 12400,
+    },
+  },
+  {
+    id: "3",
+    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
+    description: "إعداد الحاويات وقواعد البيانات والتخزين المحلي بسهولة.",
+    category: "تطوير الويب",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 31500,
+    createdAt: "منذ أسبوع",
+    duration: "32:05",
+    channel: {
+      id: "c3",
+      name: "سحابة المطورين",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
+      subscribersCount: 28000,
+    },
+  },
+  {
+    id: "4",
+    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
+    description: "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية.",
+    category: "ذكاء اصطناعي",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 45100,
+    createdAt: "منذ أسبوعين",
+    duration: "15:20",
+    channel: {
+      id: "c4",
+      name: "مختبر AI",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
+      subscribersCount: 41000,
+    },
+  },
+];
+
+function formatViews(views: number) {
+  if (views >= 1_000_000) {
+    return `${(views / 1_000_000).toFixed(1)} مليون`;
+  }
+  if (views >= 1_000) {
+    return `${(views / 1_000).toFixed(1)} ألف`;
+  }
+  return views.toString();
+}
+
+export default function Home() {
+  const [selectedCategory, setSelectedCategory] = useState<string>("الكل");
+  const [sortBy, setSortBy] = useState<SortOption>("recommended");
+  const [hoveredVideoId, setHoveredVideoId] = useState<string | null>(null);
+
+  const featuredVideo = MOCK_VIDEOS[0];
+
+  const displayedVideos = useMemo(() => {
+    const filtered =
+      selectedCategory === "الكل"
+        ? [...MOCK_VIDEOS]
+        : MOCK_VIDEOS.filter((video) => video.category === selectedCategory);
+
+    if (sortBy === "trending") {
+      return filtered.sort((a, b) => b.views - a.views);
+    }
+    if (sortBy === "newest") {
+      return filtered.reverse();
+    }
+    return filtered;
+  }, [selectedCategory, sortBy]);
+
+  return (
+    <div
+      dir="rtl"
+      className="flex w-full min-w-0 flex-col bg-zinc-950 text-white"
+    >
+      {/* شريط التصنيفات الذكي + الفرز */}
+      <div className="sticky top-16 z-30 flex w-full flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <div className="flex flex-1 items-center gap-2 overflow-x-auto no-scrollbar">
+          {CATEGORIES.map((category) => {
+            const Icon = category.icon;
+            const isSelected = selectedCategory === category.id;
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => setSelectedCategory(category.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-medium transition-all ${
+                  isSelected
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{category.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900/70 p-1 text-xs">
+          {SORT_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setSortBy(option.id)}
+              className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+                sortBy === option.id
+                  ? "bg-red-600 text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="w-full space-y-8 px-4 py-6 sm:px-6">
+        {/* بطاقة فيديو مميزة ذكية في الأعلى */}
+        {selectedCategory === "الكل" && (
+          <section className="relative overflow-hidden rounded-2xl border border-zinc-800/90 bg-linear-to-l from-zinc-900 via-zinc-900/90 to-zinc-950 p-5 sm:p-6">
+            <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>مختارات المنصة اليوم</span>
+                </div>
+
+                <h1 className="text-xl font-bold leading-snug text-white sm:text-2xl">
+                  {featuredVideo.title}
+                </h1>
+
+                <p className="max-w-2xl text-sm leading-relaxed text-zinc-400">
+                  {featuredVideo.description}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-zinc-400">
+                  <span className="font-medium text-zinc-200">
+                    {featuredVideo.channel.name}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="h-3.5 w-3.5" />
+                    {formatViews(featuredVideo.views)} مشاهدة
+                  </span>
+                  <span>{featuredVideo.createdAt}</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    href={`/watch/${featuredVideo.id}`}
+                    className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-500"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>مشاهدة الآن</span>
+                  </Link>
+                  <Link
+                    href="/upload"
+                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/80 px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
+                  >
+                    <Upload className="h-4 w-4 text-red-400" />
+                    <span>رفع فيديو جديد</span>
+                  </Link>
+                </div>
+              </div>
+
+              <Link
+                href={`/watch/${featuredVideo.id}`}
+                className="group relative aspect-video overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 lg:col-span-5"
+              >
+                <img
+                  src={featuredVideo.thumbnailUrl}
+                  alt={featuredVideo.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3 rounded-md bg-black/85 px-2 py-1 text-xs font-semibold text-white">
+                  {featuredVideo.duration}
+                </span>
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {/* شبكة الفيديوهات */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-white sm:text-lg">
+              {selectedCategory === "الكل"
+                ? "أحدث الفيديوهات"
+                : selectedCategory}
+            </h2>
+            <span className="text-xs text-zinc-400">
+              {displayedVideos.length} فيديو
+            </span>
+          </div>
+
+          {displayedVideos.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 py-16 text-center">
+              <p className="text-sm font-medium text-zinc-300">
+                لا توجد فيديوهات في تصنيف &ldquo;{selectedCategory}&rdquo;
+                حالياً.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("الكل");
+                  setSortBy("recommended");
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>إعادة ضبط الفلاتر</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid w-full grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {displayedVideos.map((video) => {
+                const isHovered = hoveredVideoId === video.id;
+                return (
+                  <Link
+                    key={video.id}
+                    href={`/watch/${video.id}`}
+                    onMouseEnter={() => setHoveredVideoId(video.id)}
+                    onMouseLeave={() => setHoveredVideoId(null)}
+                    className="group flex min-w-0 flex-col gap-3 text-right"
+                  >
+                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900">
+                      <img
+                        src={video.thumbnailUrl}
+                        alt={video.title}
+                        className={`h-full w-full object-cover transition-transform duration-300 ${
+                          isHovered ? "scale-105 brightness-90" : ""
+                        }`}
+                      />
+
+                      <span className="absolute top-2.5 right-2.5 rounded-md bg-zinc-950/80 px-2 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-xs">
+                        {video.category}
+                      </span>
+
+                      <span className="absolute bottom-2 left-2 rounded-md bg-black/85 px-1.5 py-0.5 text-xs font-medium text-white">
+                        {video.duration}
+                      </span>
+
+                      <div
+                        className={`absolute inset-0 flex items-center justify-center bg-black/25 transition-opacity ${
+                          isHovered ? "opacity-100" : "opacity-0"
+                        }`}
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red-600/95 text-white shadow-lg">
+                          <Play className="h-5 w-5 fill-current" />
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex min-w-0 items-start gap-3">
+                      <img
+                        src={video.channel.avatarUrl}
+                        alt={video.channel.name}
+                        className="h-9 w-9 shrink-0 rounded-full border border-zinc-700 bg-zinc-800 object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-red-400">
+                          {video.title}
+                        </h3>
+                        <p className="mt-1 truncate text-xs text-zinc-400 transition-colors group-hover:text-zinc-200">
+                          {video.channel.name}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-zinc-500">
+                          {formatViews(video.views)} مشاهدة • {video.createdAt}
+                        </p>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/Navbar.tsx">
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useUser, UserButton } from "@clerk/nextjs";
+import {
+  Search,
+  Upload,
+  Video as VideoIcon,
+  Bell,
+  Menu,
+  User,
+  X,
+  History,
+  TrendingUp,
+  Sparkles,
+  LogIn,
+  Tv,
+  ArrowRight,
+} from "lucide-react";
+
+interface NavbarProps {
+  onToggleSidebar?: () => void;
+  onSearch?: (query: string) => void;
+}
+
+const TRENDING_SEARCHES = [
+  "بناء منصة بث فيديو Next.js",
+  "شرح Docker و FFmpeg",
+  "وكلاء الذكاء الاصطناعي",
+  "معمارية الأنظمة الموزعة",
+];
+
+export default function Navbar({ onToggleSidebar, onSearch }: NavbarProps) {
+  const router = useRouter();
+  const { isSignedIn, isLoaded, user } = useUser();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [recentSearches, setRecentSearches] = useState<string[]>([
+    "HLS streaming",
+    "PostgreSQL و Redis",
+  ]);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  const searchContainerRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const notificationsRef = useRef<HTMLDivElement | null>(null);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY < 64) {
+        setIsVisible(true);
+      } else if (currentY > lastScrollY.current + 8 && !isSearchFocused) {
+        setIsVisible(false);
+        setShowNotifications(false);
+        setShowProfileMenu(false);
+      } else if (currentY < lastScrollY.current - 8) {
+        setIsVisible(true);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isSearchFocused]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTypingInInput =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
+      if (
+        (e.key === "/" && !isTypingInInput) ||
+        ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setIsSearchFocused(true);
+      } else if (e.key === "Escape") {
+        setIsSearchFocused(false);
+        setShowNotifications(false);
+        setShowProfileMenu(false);
+        setMobileSearchOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(target)
+      ) {
+        setIsSearchFocused(false);
+      }
+      if (
+        notificationsRef.current &&
+        !notificationsRef.current.contains(target)
+      ) {
+        setShowNotifications(false);
+      }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
+        setShowProfileMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const executeSearch = (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
+    setIsSearchFocused(false);
+    setMobileSearchOpen(false);
+
+    if (trimmed) {
+      setRecentSearches((prev) =>
+        [trimmed, ...prev.filter((item) => item !== trimmed)].slice(0, 5),
+      );
+    }
+
+    if (onSearch) {
+      onSearch(trimmed);
+    } else if (trimmed) {
+      router.push(`/?q=${encodeURIComponent(trimmed)}`);
+    } else {
+      router.push("/");
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    executeSearch(searchQuery);
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery("");
+    if (onSearch) {
+      onSearch("");
+    }
+    searchInputRef.current?.focus();
+  };
+
+  const suggestions = searchQuery.trim()
+    ? [...recentSearches, ...TRENDING_SEARCHES].filter((item) =>
+        item.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+      )
+    : [];
+
+  const displayName =
+    user?.fullName ||
+    user?.firstName ||
+    user?.primaryEmailAddress?.emailAddress ||
+    "حساب المطور";
+
+  return (
+    <header
+      dir="rtl"
+      className={`sticky top-0 z-50 h-16 w-full border-b border-zinc-800/80 bg-zinc-950/90 px-4 backdrop-blur-md transition-transform duration-300 ${
+        isVisible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
+      {mobileSearchOpen ? (
+        <div className="flex h-full items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen(false)}
+            aria-label="رجوع"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-white"
+          >
+            <ArrowRight className="h-5 w-5" />
+          </button>
+
+          <form onSubmit={handleSubmit} className="flex flex-1 items-center">
+            <input
+              ref={searchInputRef}
+              type="text"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث في StreamTube..."
+              className="h-10 w-full rounded-r-full border border-zinc-700 bg-zinc-900 px-4 text-sm text-white placeholder-zinc-400 focus:border-red-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="تنفيذ البحث"
+              className="flex h-10 items-center justify-center rounded-l-full border border-r-0 border-zinc-700 bg-zinc-800 px-4 text-zinc-200 hover:bg-zinc-700"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+      ) : (
+        <div className="flex h-full items-center justify-between gap-4">
+          {/* اليمين: القائمة الجانبية + الشعار */}
+          <div className="flex shrink-0 items-center gap-2">
+            {onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                aria-label="تبديل القائمة الجانبية"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            )}
+
+            <Link
+              href="/"
+              className="group flex items-center gap-2.5 rounded-lg px-1.5 py-1 text-lg font-bold tracking-tight text-white"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-linear-to-br from-red-500 to-red-700 shadow-md shadow-red-950/50 transition-transform group-hover:scale-105">
+                <VideoIcon className="h-4 w-4 text-white" />
+              </span>
+              <span className="hidden sm:inline">
+                Stream<span className="text-red-500">Tube</span>
+              </span>
+            </Link>
+          </div>
+
+          {/* الوسط: شريط البحث الذكي */}
+          <div
+            ref={searchContainerRef}
+            className="relative hidden max-w-xl flex-1 md:block"
+          >
+            <form onSubmit={handleSubmit} className="flex w-full items-center">
+              <div className="relative flex flex-1 items-center">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsSearchFocused(true);
+                  }}
+                  placeholder="ابحث عن فيديوهات أو قنوات..."
+                  className="h-10 w-full rounded-r-full border border-zinc-800 bg-zinc-900/90 pr-4 pl-16 text-sm text-white placeholder-zinc-400 transition-colors focus:border-red-500/80 focus:bg-zinc-900 focus:outline-none"
+                />
+
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    aria-label="مسح نص البحث"
+                    className="absolute left-2.5 flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <kbd
+                    title="اضغط / للبحث السريع"
+                    className="pointer-events-none absolute left-3 hidden rounded border border-zinc-700/80 bg-zinc-800/80 px-1.5 py-0.5 text-[11px] font-medium text-zinc-400 lg:inline-block"
+                  >
+                    /
+                  </kbd>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                aria-label="بحث"
+                className="flex h-10 items-center justify-center rounded-l-full border border-r-0 border-zinc-800 bg-zinc-800/90 px-5 text-zinc-200 transition-colors hover:bg-zinc-700 hover:text-white"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </form>
+
+            {isSearchFocused && (
+              <div className="absolute top-12 right-0 left-0 z-50 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/95 p-2 shadow-2xl backdrop-blur-md">
+                {searchQuery.trim() ? (
+                  <div>
+                    <div className="px-3 py-1.5 text-xs font-medium text-zinc-400">
+                      اقتراحات مطابقة
+                    </div>
+                    {suggestions.length > 0 ? (
+                      suggestions.map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery(item);
+                            executeSearch(item);
+                          }}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm text-zinc-200 transition-colors hover:bg-zinc-800"
+                        >
+                          <Search className="h-4 w-4 shrink-0 text-zinc-400" />
+                          <span className="truncate">{item}</span>
+                        </button>
+                      ))
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => executeSearch(searchQuery)}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm text-zinc-300 hover:bg-zinc-800"
+                      >
+                        <Sparkles className="h-4 w-4 text-red-400" />
+                        <span>بحث عن &ldquo;{searchQuery.trim()}&rdquo;</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {recentSearches.length > 0 && (
+                      <div>
+                        <div className="flex items-center justify-between px-3 py-1 text-xs font-medium text-zinc-400">
+                          <span>عمليات البحث الأخيرة</span>
+                          <button
+                            type="button"
+                            onClick={() => setRecentSearches([])}
+                            className="text-[11px] text-zinc-400 hover:text-red-400"
+                          >
+                            مسح الكل
+                          </button>
+                        </div>
+                        {recentSearches.map((item) => (
+                          <div
+                            key={item}
+                            className="flex items-center justify-between rounded-xl px-3 py-1.5 hover:bg-zinc-800"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSearchQuery(item);
+                                executeSearch(item);
+                              }}
+                              className="flex flex-1 items-center gap-3 text-right text-sm text-zinc-200"
+                            >
+                              <History className="h-4 w-4 shrink-0 text-zinc-400" />
+                              <span className="truncate">{item}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRecentSearches((prev) =>
+                                  prev.filter((x) => x !== item),
+                                )
+                              }
+                              aria-label="حذف من السجل"
+                              className="rounded p-1 text-zinc-500 hover:text-zinc-200"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="px-3 py-1 text-xs font-medium text-zinc-400">
+                        الأكثر بحثاً الآن
+                      </div>
+                      {TRENDING_SEARCHES.map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery(item);
+                            executeSearch(item);
+                          }}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm text-zinc-200 transition-colors hover:bg-zinc-800"
+                        >
+                          <TrendingUp className="h-4 w-4 shrink-0 text-red-400" />
+                          <span className="truncate">{item}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* اليسار: أدوات الرفع والإشعارات ومصادقة Clerk */}
+          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen(true)}
+              aria-label="بحث"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white md:hidden"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+
+            <Link
+              href="/upload"
+              className="flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:border-red-500/50 hover:bg-zinc-800"
+            >
+              <Upload className="h-4 w-4 text-red-500" />
+              <span className="hidden sm:inline">رفع فيديو</span>
+            </Link>
+
+            {/* الإشعارات */}
+            <div ref={notificationsRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNotifications((prev) => !prev);
+                  setShowProfileMenu(false);
+                }}
+                aria-label="الإشعارات"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+              >
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-zinc-950" />
+              </button>
+
+              {showNotifications && (
+                <div className="absolute top-12 left-0 z-50 w-80 rounded-2xl border border-zinc-800 bg-zinc-900 p-3 shadow-2xl">
+                  <div className="mb-2 flex items-center justify-between border-b border-zinc-800 pb-2">
+                    <span className="text-sm font-semibold text-white">
+                      الإشعارات
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotifications(false)}
+                      className="text-xs text-zinc-400 hover:text-white"
+                    >
+                      إغلاق
+                    </button>
+                  </div>
+                  <div className="space-y-2 py-1">
+                    <div className="rounded-xl bg-zinc-800/50 p-2.5 text-xs text-zinc-300">
+                      مرحباً بك في{" "}
+                      <span className="font-semibold text-white">
+                        StreamTube
+                      </span>{" "}
+                      — جاهز لرفع أول فيديو وتجربة بث HLS.
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* حالة المصادقة عبر Clerk */}
+            {!isLoaded ? (
+              <div className="h-9 w-9 animate-pulse rounded-full bg-zinc-800" />
+            ) : isSignedIn ? (
+              <UserButton
+                appearance={{
+                  elements: {
+                    avatarBox: "h-9 w-9 border border-zinc-700",
+                  },
+                }}
+              />
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/sign-in"
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-red-500/40 bg-red-600/15 px-3.5 text-xs font-medium text-red-200 transition-colors hover:bg-red-600/25 hover:text-white"
+                >
+                  <LogIn className="h-4 w-4 text-red-400" />
+                  <span>دخول</span>
+                </Link>
+
+                <div ref={profileMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowProfileMenu((prev) => !prev);
+                      setShowNotifications(false);
+                    }}
+                    aria-label="حساب المستخدم"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-700"
+                  >
+                    <User className="h-4 w-4" />
+                  </button>
+
+                  {showProfileMenu && (
+                    <div className="absolute top-12 left-0 z-50 w-60 rounded-2xl border border-zinc-800 bg-zinc-900 p-2 shadow-2xl">
+                      <div className="border-b border-zinc-800 px-3 py-2.5">
+                        <p className="truncate text-sm font-semibold text-white">
+                          {displayName}
+                        </p>
+                        <p className="text-xs text-zinc-400">
+                          غير مسجل الدخول حالياً
+                        </p>
+                      </div>
+
+                      <div className="mt-1 space-y-1">
+                        <Link
+                          href="/upload"
+                          onClick={() => setShowProfileMenu(false)}
+                          className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+                        >
+                          <Tv className="h-4 w-4 text-zinc-400" />
+                          <span>استوديو القنوات والرفع</span>
+                        </Link>
+
+                        <Link
+                          href="/sign-in"
+                          onClick={() => setShowProfileMenu(false)}
+                          className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-emerald-400 hover:bg-zinc-800"
+                        >
+                          <LogIn className="h-4 w-4" />
+                          <span>تسجيل الدخول</span>
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+</file>
+
+<file path="src/components/Sidebar.tsx">
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Home,
+  Flame,
+  PlaySquare,
+  Clock,
+  ThumbsUp,
+  FolderHeart,
+  Upload,
+} from "lucide-react";
+import {
+  Sidebar as ShadcnSidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator,
+} from "@/components/ui/sidebar";
+
+const MAIN_ITEMS = [
+  { label: "الرئيسية", href: "/", icon: Home },
+  { label: "المحتوى الرائج", href: "/?filter=trending", icon: Flame },
+  { label: "الاشتراكات", href: "/?filter=subscriptions", icon: PlaySquare },
+];
+
+const LIBRARY_ITEMS = [
+  { label: "السجل", href: "/?filter=history", icon: Clock },
+  { label: "فيديوهات أعجبتني", href: "/?filter=liked", icon: ThumbsUp },
+  { label: "قوائم التشغيل", href: "/?filter=playlists", icon: FolderHeart },
+  { label: "رفع فيديو", href: "/upload", icon: Upload },
+];
+
+export default function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <ShadcnSidebar
+      side="right"
+      dir="rtl"
+      className="border-l border-zinc-800 bg-zinc-950 text-white"
+    >
+      <SidebarContent className="bg-zinc-950 pt-3">
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">
+              {MAIN_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarMenuButton
+                      isActive={isActive}
+                      tooltip={item.label}
+                      render={<Link href={item.href} />}
+                      className="h-10 rounded-xl px-3 text-right text-zinc-200 hover:bg-zinc-800/80 hover:text-white data-active:bg-zinc-800 data-active:text-white"
+                    >
+                      <Icon className="h-5 w-5 shrink-0" />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="my-2 bg-zinc-800" />
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="px-3 text-xs font-semibold text-zinc-400">
+            مكتبتك
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="mt-1 gap-1">
+              {LIBRARY_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarMenuButton
+                      isActive={isActive}
+                      tooltip={item.label}
+                      render={<Link href={item.href} />}
+                      className="h-10 rounded-xl px-3 text-right text-zinc-200 hover:bg-zinc-800/80 hover:text-white data-active:bg-zinc-800 data-active:text-white"
+                    >
+                      <Icon className="h-5 w-5 shrink-0" />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </ShadcnSidebar>
+  );
+}
+</file>
+
+<file path="src/components/WatchClient.tsx">
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import Hls from "hls.js";
+import {
+  ThumbsUp,
+  ThumbsDown,
+  Share2,
+  Bookmark,
+  Check,
+  Send,
+  Eye,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Play,
+} from "lucide-react";
+import { Video } from "@/types/video";
+
+const MOCK_VIDEOS: Video[] = [
+  {
+    id: "1",
+    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
+    description:
+      "في هذا الدرس العملي سنبني معاً منصة بث فيديو متكاملة تدعم اللغة العربية (RTL) من الصفر:\n\n• إعداد الواجهة الأمامية باستخدام Next.js App Router و Tailwind CSS.\n• تصميم شريط تنقل ذكي وقائمة جانبية قابلة للطي.\n• تجهيز تخزين الملفات المحلي عبر RustFS و Docker Compose.\n• بث الفيديو بجودات متعددة عبر بروتوكول HLS و FFmpeg.\n\nشاركنا رأيك أو أسئلتك في التعليقات!",
+    category: "برمجة وتقنية",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 14200,
+    createdAt: "منذ يومين",
+    duration: "18:45",
+    channel: {
+      id: "c1",
+      name: "أكاديمية البرمجة",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+      subscribersCount: 5200,
+    },
+  },
+  {
+    id: "2",
+    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
+    description:
+      "شرح تفصيلي لبروتوكول HTTP Live Streaming وكيفية تحويل ملف MP4 إلى مقاطع .ts وملف .m3u8 مع دعم تعدد الجودات (Adaptive Bitrate).",
+    category: "تصميم الأنظمة",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 8900,
+    createdAt: "منذ 5 أيام",
+    duration: "24:10",
+    channel: {
+      id: "c2",
+      name: "معمارية البرمجيات",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
+      subscribersCount: 12400,
+    },
+  },
+  {
+    id: "3",
+    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
+    description:
+      "تعلم كيفية تشغيل PostgreSQL و Redis و RustFS داخل حاويات معزولة مع حفظ البيانات عبر Volumes.",
+    category: "تطوير الويب",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 31500,
+    createdAt: "منذ أسبوع",
+    duration: "32:05",
+    channel: {
+      id: "c3",
+      name: "سحابة المطورين",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
+      subscribersCount: 28000,
+    },
+  },
+  {
+    id: "4",
+    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
+    description:
+      "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية الحديثة مع أمثلة واقعية.",
+    category: "ذكاء اصطناعي",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    views: 45100,
+    createdAt: "منذ أسبوعين",
+    duration: "15:20",
+    channel: {
+      id: "c4",
+      name: "مختبر AI",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
+      subscribersCount: 41000,
+    },
+  },
+];
+
+interface CommentItem {
+  id: string;
+  author: string;
+  avatarUrl: string;
+  content: string;
+  createdAt: string;
+  likes: number;
+  likedByMe?: boolean;
+}
+
+const INITIAL_COMMENTS: CommentItem[] = [
+  {
+    id: "cm-1",
+    author: "أحمد علي",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&q=80",
+    content: "شرح رائع ومرتب جداً، خصوصاً جزء تقسيم البث باستخدام FFmpeg!",
+    createdAt: "منذ 3 ساعات",
+    likes: 18,
+  },
+  {
+    id: "cm-2",
+    author: "سارة محمد",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80",
+    content:
+      "هل سيتم شرح ربط قاعدة بيانات PostgreSQL مع صفحة الرفع في الفيديو القادم؟",
+    createdAt: "منذ يوم",
+    likes: 7,
+  },
+];
+
+function formatCount(num: number) {
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)} مليون`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1)} ألف`;
+  return num.toString();
+}
+
+interface WatchClientProps {
+  videoId: string;
+}
+
+export default function WatchClient({ videoId }: WatchClientProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const currentVideo = useMemo(
+    () => MOCK_VIDEOS.find((v) => v.id === videoId) ?? MOCK_VIDEOS[0],
+    [videoId],
+  );
+
+  const suggestedVideos = useMemo(
+    () => MOCK_VIDEOS.filter((v) => v.id !== currentVideo.id),
+    [currentVideo.id],
+  );
+
+  const [liked, setLiked] = useState(false);
+  const [disliked, setDisliked] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+
+  const [comments, setComments] = useState<CommentItem[]>(INITIAL_COMMENTS);
+  const [newComment, setNewComment] = useState("");
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    const url = currentVideo.streamUrl;
+    const isHls = url.includes(".m3u8");
+    let hlsInstance: Hls | null = null;
+
+    if (isHls && Hls.isSupported()) {
+      hlsInstance = new Hls({ enableWorker: true });
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(videoEl);
+    } else {
+      videoEl.src = url;
+    }
+
+    return () => {
+      hlsInstance?.destroy();
+    };
+  }, [currentVideo.id, currentVideo.streamUrl]);
+
+  const likeCount = 1240 + (liked ? 1 : 0);
+
+  const handleToggleLike = () => {
+    setLiked((prev) => !prev);
+    if (disliked) setDisliked(false);
+  };
+
+  const handleToggleDislike = () => {
+    setDisliked((prev) => !prev);
+    if (liked) setLiked(false);
+  };
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // تجاهل في حال عدم توفر صلاحية الحافظة
+    }
+  };
+
+  const handleAddComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newComment.trim();
+    if (!trimmed) return;
+
+    const item: CommentItem = {
+      id: `cm-${Date.now()}`,
+      author: "أنت",
+      avatarUrl:
+        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+      content: trimmed,
+      createdAt: "الآن",
+      likes: 0,
+      likedByMe: false,
+    };
+
+    setComments((prev) => [item, ...prev]);
+    setNewComment("");
+  };
+
+  const handleLikeComment = (id: string) => {
+    setComments((prev) =>
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const nextLiked = !c.likedByMe;
+        return {
+          ...c,
+          likedByMe: nextLiked,
+          likes: c.likes + (nextLiked ? 1 : -1),
+        };
+      }),
+    );
+  };
+
+  return (
+    <div
+      dir="rtl"
+      className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-6 px-4 py-6 text-white sm:px-6 lg:grid-cols-12"
+    >
+      {/* العمود الرئيسي: المشغل + التفاصيل + التعليقات */}
+      <div className="min-w-0 space-y-4 lg:col-span-8">
+        {/* مشغل الفيديو */}
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-zinc-800 bg-black shadow-2xl">
+          <video
+            ref={videoRef}
+            key={currentVideo.id}
+            poster={currentVideo.thumbnailUrl}
+            controls
+            playsInline
+            className="h-full w-full object-contain"
+          />
+        </div>
+
+        {/* عنوان الفيديو */}
+        <div className="space-y-3">
+          <h1 className="text-lg font-bold leading-snug text-white sm:text-xl">
+            {currentVideo.title}
+          </h1>
+
+          {/* شريط القناة والإجراءات */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={currentVideo.channel.avatarUrl}
+                alt={currentVideo.channel.name}
+                className="h-10 w-10 rounded-full border border-zinc-700 object-cover"
+              />
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  {currentVideo.channel.name}
+                </p>
+                <p className="text-xs text-zinc-400">
+                  {formatCount(
+                    currentVideo.channel.subscribersCount +
+                      (subscribed ? 1 : 0),
+                  )}{" "}
+                  مشترك
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSubscribed((prev) => !prev)}
+                className={`mr-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                  subscribed
+                    ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                    : "bg-white text-zinc-950 hover:bg-zinc-200"
+                }`}
+              >
+                {subscribed ? "مشترك" : "اشتراك"}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center overflow-hidden rounded-full border border-zinc-800 bg-zinc-900">
+                <button
+                  type="button"
+                  onClick={handleToggleLike}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium transition-colors hover:bg-zinc-800 ${
+                    liked ? "text-red-400" : "text-zinc-200"
+                  }`}
+                >
+                  <ThumbsUp
+                    className={`h-4 w-4 ${liked ? "fill-current" : ""}`}
+                  />
+                  <span>{formatCount(likeCount)}</span>
+                </button>
+                <div className="h-5 w-px bg-zinc-800" />
+                <button
+                  type="button"
+                  onClick={handleToggleDislike}
+                  aria-label="لم يعجبني"
+                  className={`px-3 py-2 text-xs transition-colors hover:bg-zinc-800 ${
+                    disliked ? "text-red-400" : "text-zinc-300"
+                  }`}
+                >
+                  <ThumbsDown
+                    className={`h-4 w-4 ${disliked ? "fill-current" : ""}`}
+                  />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-400" />
+                    <span className="text-emerald-400">تم نسخ الرابط</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" />
+                    <span>مشاركة</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSaved((prev) => !prev)}
+                className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  saved
+                    ? "border-red-500/40 bg-red-600/15 text-red-300"
+                    : "border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                }`}
+              >
+                <Bookmark
+                  className={`h-4 w-4 ${saved ? "fill-current" : ""}`}
+                />
+                <span>{saved ? "محفوظ" : "حفظ"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* صندوق الوصف */}
+        <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/70 p-4 text-sm">
+          <div className="mb-2 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-300">
+            <span className="inline-flex items-center gap-1">
+              <Eye className="h-3.5 w-3.5 text-zinc-400" />
+              {formatCount(currentVideo.views)} مشاهدة
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5 text-zinc-400" />
+              {currentVideo.createdAt}
+            </span>
+            <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
+              {currentVideo.category}
+            </span>
+          </div>
+
+          <p
+            className={`whitespace-pre-line text-sm leading-relaxed text-zinc-200 ${
+              descriptionExpanded ? "" : "line-clamp-3"
+            }`}
+          >
+            {currentVideo.description}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setDescriptionExpanded((prev) => !prev)}
+            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-zinc-400 hover:text-white"
+          >
+            {descriptionExpanded ? (
+              <>
+                <ChevronUp className="h-4 w-4" />
+                <span>عرض أقل</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-4 w-4" />
+                <span>عرض المزيد</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* قسم التعليقات */}
+        <section className="space-y-4 pt-2">
+          <h2 className="text-base font-bold text-white">
+            التعليقات ({comments.length})
+          </h2>
+
+          <form onSubmit={handleAddComment} className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xs font-bold text-zinc-200">
+              أ
+            </div>
+            <div className="flex flex-1 flex-col gap-2">
+              <input
+                type="text"
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="أضف تعليقاً..."
+                className="w-full border-b border-zinc-800 bg-transparent py-2 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none"
+              />
+              {newComment.trim() && (
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setNewComment("")}
+                    className="rounded-full px-3 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-500"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>تعليق</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </form>
+
+          <div className="space-y-4 pt-2">
+            {comments.map((comment) => (
+              <div key={comment.id} className="flex items-start gap-3">
+                <img
+                  src={comment.avatarUrl}
+                  alt={comment.author}
+                  className="h-9 w-9 shrink-0 rounded-full object-cover"
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="font-semibold text-white">
+                      {comment.author}
+                    </span>
+                    <span className="text-zinc-500">{comment.createdAt}</span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-zinc-200">
+                    {comment.content}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleLikeComment(comment.id)}
+                    className={`inline-flex items-center gap-1 text-xs transition-colors ${
+                      comment.likedByMe
+                        ? "text-red-400"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    <ThumbsUp
+                      className={`h-3.5 w-3.5 ${
+                        comment.likedByMe ? "fill-current" : ""
+                      }`}
+                    />
+                    <span>{comment.likes}</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* العمود الجانبي: الفيديوهات المقترحة */}
+      <aside className="space-y-3 lg:col-span-4">
+        <h2 className="text-sm font-bold text-zinc-200">فيديوهات مقترحة</h2>
+
+        <div className="space-y-3">
+          {suggestedVideos.map((video) => (
+            <Link
+              key={video.id}
+              href={`/watch/${video.id}`}
+              className="group flex gap-3 rounded-xl p-1.5 transition-colors hover:bg-zinc-900/80"
+            >
+              <div className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
+                <img
+                  src={video.thumbnailUrl}
+                  alt={video.title}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span className="absolute bottom-1.5 left-1.5 rounded bg-black/85 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  {video.duration}
+                </span>
+                <div className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100">
+                  <Play className="h-5 w-5 fill-white text-white" />
+                </div>
+              </div>
+
+              <div className="min-w-0 flex-1 py-0.5">
+                <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-white group-hover:text-red-400 sm:text-sm">
+                  {video.title}
+                </h3>
+                <p className="mt-1 truncate text-xs text-zinc-400">
+                  {video.channel.name}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+                  {formatCount(video.views)} مشاهدة • {video.createdAt}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </aside>
+    </div>
+  );
+}
+</file>
+
+<file path="src/hooks/use-mobile.ts">
+import * as React from "react"
+
+const MOBILE_BREAKPOINT = 768
+
+export function useIsMobile() {
+  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
+
+  React.useEffect(() => {
+    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+    const onChange = () => {
+      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+    }
+    mql.addEventListener("change", onChange)
+    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+    return () => mql.removeEventListener("change", onChange)
+  }, [])
+
+  return !!isMobile
+}
+</file>
+
+<file path="src/lib/utils.ts">
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+</file>
+
+<file path="src/types/video.ts">
+export interface Video {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  thumbnailUrl: string;
+  streamUrl: string;
+  views: number;
+  createdAt: string;
+  duration: string;
+  channel: {
+    id: string;
+    name: string;
+    avatarUrl: string;
+    subscribersCount: number;
+  };
+}
+</file>
+
+<file path="src/proxy.ts">
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+
+const isProtectedRoute = createRouteMatcher(["/upload(.*)"]);
+
+export default clerkMiddleware(async (auth, req) => {
+  if (isProtectedRoute(req)) {
+    await auth.protect();
+  }
+});
+
+export const config = {
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};
+</file>
+
+<file path="AGENTS.md">
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+</file>
+
+<file path="components.json">
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/app/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "rtl": false,
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {}
+}
+</file>
+
+<file path="docker-compose.yml">
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: yt_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yt_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yt_secret_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-yt_platform}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-yt_admin} -d ${POSTGRES_DB:-yt_platform}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - yt_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: yt_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - yt_net
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: yt_rustfs
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfssecret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs_data:/data
+    networks:
+      - yt_net
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    container_name: yt_meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-yt_master_key_change_me}
+      MEILI_ENV: ${MEILI_ENV:-development}
+    ports:
+      - "7700:7700"
+    volumes:
+      - meili_data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - yt_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: yt_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-yt_admin}:${POSTGRES_PASSWORD:-yt_secret_pass}@postgres:5432/${POSTGRES_DB:-yt_platform}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://rustfs:9000
+      S3_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      S3_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfssecret}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-videos}
+      MEILI_URL: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-yt_master_key_change_me}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - temp_media:/tmp/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+      rustfs:
+        condition: service_started
+    networks:
+      - yt_net
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    container_name: yt_worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-yt_admin}:${POSTGRES_PASSWORD:-yt_secret_pass}@postgres:5432/${POSTGRES_DB:-yt_platform}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://rustfs:9000
+      S3_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      S3_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfssecret}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-videos}
+    volumes:
+      - ./backend:/app
+      - temp_media:/tmp/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rustfs:
+        condition: service_started
+    networks:
+      - yt_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: yt_frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    networks:
+      - yt_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  rustfs_data:
+  meili_data:
+  temp_media:
+
+networks:
+  yt_net:
+    driver: bridge
+</file>
+
+<file path="Dockerfile">
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Install dependencies first to leverage Docker layer caching
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+# Copy the rest of the application source
+COPY . .
+
+EXPOSE 3000
+
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Start the development server on all network interfaces
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
+</file>
+
+<file path="eslint.config.mjs">
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+</file>
+
+<file path="README.md">
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+
+## Getting Started
+
+First, run the development server:
+
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+</file>
+
+<file path="tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+</file>
+
+<file path="src/app/globals.css">
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+</file>
+
+<file path="src/app/layout.tsx">
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { Cairo } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import "./globals.css";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import Navbar from "@/components/Navbar";
+import Sidebar from "@/components/Sidebar";
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cairo",
+});
+
+export const metadata: Metadata = {
+  title: "StreamTube - منصة بث الفيديو",
+  description: "منصة بث ومشاركة الفيديو",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ClerkProvider>
+      <html
+        lang="ar"
+        dir="rtl"
+        className={`dark bg-zinc-950 ${cairo.variable}`}
+      >
+        <body className="min-h-screen bg-zinc-950 font-sans text-white antialiased selection:bg-red-600 selection:text-white">
+          <SidebarProvider defaultOpen={true}>
+            <div className="flex min-h-screen w-full bg-zinc-950">
+              <Suspense fallback={null}>
+                <Sidebar />
+              </Suspense>
+              <SidebarInset className="min-w-0 flex-1 bg-zinc-950">
+                <Navbar />
+                <div className="min-w-0 flex-1 bg-zinc-950">{children}</div>
+              </SidebarInset>
+            </div>
+          </SidebarProvider>
+        </body>
+      </html>
+    </ClerkProvider>
+  );
+}
+</file>
+
+<file path="src/app/page.tsx">
+import HomePage from "@/components/HomePage";
+export default function Home() {
+  return (
+    <>
+      <HomePage />
+    </>
+  );
+}
+</file>
+
+<file path=".gitignore">
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (احتفظ بملف .env.example كمرجع في المستودع)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# docker & local media / volumes
+docker-compose.override.yml
+/tmp/
+/uploads/
+*.mp4
+*.m3u8
+*.ts
+!src/**/*.ts
+.env
+</file>
+
+<file path="package.json">
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@clerk/localizations": "^4.30.0",
+    "@clerk/nextjs": "^7.15.2",
+    "@types/video.js": "^7.3.58",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "hls.js": "^1.7.5",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0",
+    "video.js": "^10.9.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
+</file>
+
+</files>

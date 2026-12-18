@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Flame,
   Play,
@@ -11,8 +12,14 @@ import {
   Upload,
   RotateCcw,
   Radio,
+  Trash2,
 } from "lucide-react";
-import { Video } from "@/types/video";
+import {
+  LIBRARY_STORAGE_KEYS,
+  MOCK_VIDEOS,
+  readStoredIds,
+  writeStoredIds,
+} from "@/data/videos";
 
 const CATEGORIES = [
   { id: "الكل", label: "الكل", icon: Sparkles },
@@ -30,86 +37,44 @@ const SORT_OPTIONS = [
 ] as const;
 
 type SortOption = (typeof SORT_OPTIONS)[number]["id"];
+type LibraryFilter =
+  | "all"
+  | "trending"
+  | "subscriptions"
+  | "history"
+  | "liked"
+  | "playlists";
 
-const MOCK_VIDEOS: Video[] = [
-  {
-    id: "1",
-    title: "بناء منصة بث فيديو كاملة من الصفر باستخدام Next.js و FastAPI",
-    description:
-      "شرح عملي لبناء نظام بث فيديو متكامل مع دعم التقطيع والبث السريع.",
-    category: "برمجة وتقنية",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 14200,
-    createdAt: "منذ يومين",
-    duration: "18:45",
-    channel: {
-      id: "c1",
-      name: "أكاديمية البرمجة",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
-      subscribersCount: 5200,
-    },
-  },
-  {
-    id: "2",
-    title: "كيف يعمل بروتوكول HLS وتقطيع الفيديو باستخدام FFmpeg؟",
-    description: "تعمق في تقنيات البث التكيفي والترميز وجودة العرض المتعددة.",
-    category: "تصميم الأنظمة",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 8900,
-    createdAt: "منذ 5 أيام",
-    duration: "24:10",
-    channel: {
-      id: "c2",
-      name: "معمارية البرمجيات",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80",
-      subscribersCount: 12400,
-    },
-  },
-  {
-    id: "3",
-    title: "شرح Docker و Docker Compose للمطورين خطوة بخطوة",
-    description: "إعداد الحاويات وقواعد البيانات والتخزين المحلي بسهولة.",
-    category: "تطوير الويب",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 31500,
-    createdAt: "منذ أسبوع",
-    duration: "32:05",
-    channel: {
-      id: "c3",
-      name: "سحابة المطورين",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&q=80",
-      subscribersCount: 28000,
-    },
-  },
-  {
-    id: "4",
-    title: "بناء وكلاء الذكاء الاصطناعي وربطهم بتطبيقات الويب الحديثة",
-    description: "تطبيقات عملية للذكاء الاصطناعي في المشاريع البرمجية.",
-    category: "ذكاء اصطناعي",
-    thumbnailUrl:
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
-    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    views: 45100,
-    createdAt: "منذ أسبوعين",
-    duration: "15:20",
-    channel: {
-      id: "c4",
-      name: "مختبر AI",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
-      subscribersCount: 41000,
-    },
-  },
-];
+const FILTER_TITLES: Record<Exclude<LibraryFilter, "all">, string> = {
+  trending: "المحتوى الرائج",
+  subscriptions: "الاشتراكات",
+  history: "سجل المشاهدة",
+  liked: "فيديوهات أعجبتني",
+  playlists: "قوائم التشغيل والمحفوظات",
+};
+
+interface LibraryIds {
+  history: string[];
+  liked: string[];
+  saved: string[];
+  subscriptions: string[];
+}
+
+const EMPTY_LIBRARY_IDS: LibraryIds = {
+  history: [],
+  liked: [],
+  saved: [],
+  subscriptions: [],
+};
+
+function readLibraryIds(): LibraryIds {
+  return {
+    history: readStoredIds(LIBRARY_STORAGE_KEYS.history),
+    liked: readStoredIds(LIBRARY_STORAGE_KEYS.liked),
+    saved: readStoredIds(LIBRARY_STORAGE_KEYS.saved),
+    subscriptions: readStoredIds(LIBRARY_STORAGE_KEYS.subscriptions),
+  };
+}
 
 function formatViews(views: number) {
   if (views >= 1_000_000) {
@@ -122,26 +87,117 @@ function formatViews(views: number) {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const rawFilter = searchParams.get("filter");
+  const activeFilter: LibraryFilter =
+    rawFilter === "trending" ||
+    rawFilter === "subscriptions" ||
+    rawFilter === "history" ||
+    rawFilter === "liked" ||
+    rawFilter === "playlists"
+      ? rawFilter
+      : "all";
+
+  const searchQuery = (searchParams.get("q") ?? "").trim();
+
   const [selectedCategory, setSelectedCategory] = useState<string>("الكل");
   const [sortBy, setSortBy] = useState<SortOption>("recommended");
   const [hoveredVideoId, setHoveredVideoId] = useState<string | null>(null);
+  const [libraryIds, setLibraryIds] = useState<LibraryIds>(EMPTY_LIBRARY_IDS);
+
+  useEffect(() => {
+    const syncLibrary = () => setLibraryIds(readLibraryIds());
+    syncLibrary();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        Object.values(LIBRARY_STORAGE_KEYS).includes(e.key as never)
+      ) {
+        syncLibrary();
+      }
+    };
+
+    window.addEventListener("focus", syncLibrary);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("focus", syncLibrary);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [activeFilter]);
 
   const featuredVideo = MOCK_VIDEOS[0];
 
   const displayedVideos = useMemo(() => {
-    const filtered =
-      selectedCategory === "الكل"
-        ? [...MOCK_VIDEOS]
-        : MOCK_VIDEOS.filter((video) => video.category === selectedCategory);
+    let list = [...MOCK_VIDEOS];
 
-    if (sortBy === "trending") {
-      return filtered.sort((a, b) => b.views - a.views);
+    if (activeFilter === "subscriptions") {
+      const channelSet = new Set(libraryIds.subscriptions);
+      list = list.filter((video) => channelSet.has(video.channel.id));
+    } else if (activeFilter === "history") {
+      const orderMap = new Map(
+        libraryIds.history.map((id, index) => [id, index]),
+      );
+      list = list
+        .filter((video) => orderMap.has(video.id))
+        .sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
+    } else if (activeFilter === "liked") {
+      const likedSet = new Set(libraryIds.liked);
+      list = list.filter((video) => likedSet.has(video.id));
+    } else if (activeFilter === "playlists") {
+      const savedSet = new Set(libraryIds.saved);
+      list = list.filter((video) => savedSet.has(video.id));
     }
-    if (sortBy === "newest") {
-      return filtered.reverse();
+
+    if (selectedCategory !== "الكل") {
+      list = list.filter((video) => video.category === selectedCategory);
     }
-    return filtered;
-  }, [selectedCategory, sortBy]);
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (video) =>
+          video.title.toLowerCase().includes(q) ||
+          video.description.toLowerCase().includes(q) ||
+          video.category.toLowerCase().includes(q) ||
+          video.channel.name.toLowerCase().includes(q),
+      );
+    }
+
+    if (activeFilter === "trending" || sortBy === "trending") {
+      list.sort((a, b) => b.views - a.views);
+    } else if (sortBy === "newest") {
+      list.reverse();
+    }
+
+    return list;
+  }, [activeFilter, libraryIds, searchQuery, selectedCategory, sortBy]);
+
+  const sectionTitle = useMemo(() => {
+    if (searchQuery) {
+      return `نتائج البحث عن "${searchQuery}"`;
+    }
+    if (activeFilter !== "all") {
+      return FILTER_TITLES[activeFilter];
+    }
+    return selectedCategory === "الكل" ? "أحدث الفيديوهات" : selectedCategory;
+  }, [activeFilter, searchQuery, selectedCategory]);
+
+  const handleResetFilters = () => {
+    setSelectedCategory("الكل");
+    setSortBy("recommended");
+    router.push("/");
+  };
+
+  const handleClearHistory = () => {
+    writeStoredIds(LIBRARY_STORAGE_KEYS.history, []);
+    setLibraryIds(readLibraryIds());
+  };
+
+  const showFeaturedBanner =
+    selectedCategory === "الكل" && activeFilter === "all" && !searchQuery;
 
   return (
     <div
@@ -150,7 +206,7 @@ export default function Home() {
     >
       {/* شريط التصنيفات الذكي + الفرز */}
       <div className="sticky top-16 z-30 flex w-full flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/90 px-4 py-3 backdrop-blur-md sm:px-6">
-        <div className="flex flex-1 items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto">
           {CATEGORIES.map((category) => {
             const Icon = category.icon;
             const isSelected = selectedCategory === category.id;
@@ -192,7 +248,7 @@ export default function Home() {
 
       <div className="w-full space-y-8 px-4 py-6 sm:px-6">
         {/* بطاقة فيديو مميزة ذكية في الأعلى */}
-        {selectedCategory === "الكل" && (
+        {showFeaturedBanner && (
           <section className="relative overflow-hidden rounded-2xl border border-zinc-800/90 bg-linear-to-l from-zinc-900 via-zinc-900/90 to-zinc-950 p-5 sm:p-6">
             <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
               <div className="space-y-3 lg:col-span-7">
@@ -258,29 +314,52 @@ export default function Home() {
 
         {/* شبكة الفيديوهات */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-white sm:text-lg">
-              {selectedCategory === "الكل"
-                ? "أحدث الفيديوهات"
-                : selectedCategory}
+              {sectionTitle}
             </h2>
-            <span className="text-xs text-zinc-400">
-              {displayedVideos.length} فيديو
-            </span>
+
+            <div className="flex items-center gap-3">
+              {activeFilter === "history" && libraryIds.history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearHistory}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:border-red-500/40 hover:text-red-300"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>مسح السجل</span>
+                </button>
+              )}
+
+              {(activeFilter !== "all" || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>العودة للكل</span>
+                </button>
+              )}
+
+              <span className="text-xs text-zinc-400">
+                {displayedVideos.length} فيديو
+              </span>
+            </div>
           </div>
 
           {displayedVideos.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 py-16 text-center">
               <p className="text-sm font-medium text-zinc-300">
-                لا توجد فيديوهات في تصنيف &ldquo;{selectedCategory}&rdquo;
-                حالياً.
+                {searchQuery
+                  ? `لا توجد نتائج مطابقة لـ "${searchQuery}".`
+                  : activeFilter !== "all"
+                    ? `لا توجد فيديوهات في قسم "${FILTER_TITLES[activeFilter]}" حالياً.`
+                    : `لا توجد فيديوهات في تصنيف "${selectedCategory}" حالياً.`}
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory("الكل");
-                  setSortBy("recommended");
-                }}
+                onClick={handleResetFilters}
                 className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
               >
                 <RotateCcw className="h-3.5 w-3.5" />

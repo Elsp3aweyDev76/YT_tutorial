@@ -1,8 +1,22 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ------------------------------------------------------------------------------
+# 1. Environment & Secrets (احتفظ بـ .env.example كمرجع فقط)
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+!.env.template
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
 
-# dependencies
-/node_modules
-/.pnp
+# ------------------------------------------------------------------------------
+# 2. Node.js / Package Managers / Next.js
+# ------------------------------------------------------------------------------
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,44 +24,118 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Next.js build & cache
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+.swc/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-Thumbs.db
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (احتفظ بملف .env.example كمرجع في المستودع)
-.env*
-!.env.example
-
-# vercel
-.vercel
-
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# docker & local media / volumes
+# Logs & Testing
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+coverage/
+.nyc_output/
+*.lcov
+
+# ------------------------------------------------------------------------------
+# 3. Python / FastAPI / Worker
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+backend/.venv/
+backend/venv/
+
+# Python packaging, testing & linters
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+pip-wheel-metadata/
+
+# ------------------------------------------------------------------------------
+# 4. Docker & Local Infrastructure Volumes
+# ------------------------------------------------------------------------------
 docker-compose.override.yml
+compose.override.yml
+docker-data/
+postgres_data/
+redis_data/
+rustfs_data/
+meili_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# ------------------------------------------------------------------------------
+# 5. Media, Uploads & HLS Streaming Artifacts
+# ------------------------------------------------------------------------------
+tmp/
 /tmp/
+uploads/
 /uploads/
+media/
+temp_media/
+hls/
+
+# Video & Streaming files
 *.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.flv
 *.m3u8
-*.ts
-!src/**/*.ts
-.env
+*.mpd
+*.m4s
+
+# تجاهل مقاطع الفيديو (MPEG-TS) داخل مجلدات الوسائط فقط دون المساس بملفات TypeScript
+/uploads/**/*.ts
+/tmp/**/*.ts
+/media/**/*.ts
+/hls/**/*.ts
+backend/tmp/**/*.ts
+segment_*.ts
+
+# ------------------------------------------------------------------------------
+# 6. IDEs, Editors & OS Junk
+# ------------------------------------------------------------------------------
+# VS Code (تجاهل الإعدادات الشخصية مع إمكانية مشاركة extensions/settings عند الحاجة)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS / Windows / Linux
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.log

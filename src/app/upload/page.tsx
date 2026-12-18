@@ -12,6 +12,7 @@ import {
   X,
   ArrowRight,
   Sparkles,
+  FlaskConical,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -22,6 +23,9 @@ const CATEGORIES = [
   "ألعاب فيديو",
   "بودكاست",
 ];
+
+const MAX_VIDEO_BYTES = 500 * 1024 * 1024; // 500 MB
+const MAX_THUMB_BYTES = 10 * 1024 * 1024; // 10 MB
 
 type UploadStatus = "idle" | "uploading" | "success" | "error";
 
@@ -60,31 +64,59 @@ export default function UploadPage() {
   const [progress, setProgress] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [createdVideoId, setCreatedVideoId] = useState<string | null>(null);
+  const [isLocalFallback, setIsLocalFallback] = useState(false);
 
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const thumbInputRef = useRef<HTMLInputElement | null>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
+  const simulatedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isUnmountedRef = useRef(false);
+
+  const clearSimulatedTimer = () => {
+    if (simulatedTimerRef.current !== null) {
+      clearInterval(simulatedTimerRef.current);
+      simulatedTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    isUnmountedRef.current = false;
+    return () => {
+      isUnmountedRef.current = true;
+      clearSimulatedTimer();
+      xhrRef.current?.abort();
+      xhrRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
       if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
-      if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
-      xhrRef.current?.abort();
     };
-  }, [videoPreviewUrl, thumbnailPreviewUrl]);
+  }, [videoPreviewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+    };
+  }, [thumbnailPreviewUrl]);
 
   const handleSelectVideo = (file: File | undefined) => {
     if (!file) return;
     setErrorMessage(null);
+    setIsLocalFallback(false);
 
     if (!file.type.startsWith("video/")) {
       setErrorMessage("يرجى اختيار ملف فيديو صالح (مثل MP4 أو WebM أو MOV).");
       return;
     }
 
-    if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
-    const objectUrl = URL.createObjectURL(file);
+    if (file.size > MAX_VIDEO_BYTES) {
+      setErrorMessage("حجم الفيديو أكبر من الحد المسموح (500 MB).");
+      return;
+    }
 
+    const objectUrl = URL.createObjectURL(file);
     setVideoFile(file);
     setVideoPreviewUrl(objectUrl);
     setStatus("idle");
@@ -100,11 +132,18 @@ export default function UploadPage() {
 
   const handleSelectThumbnail = (file: File | undefined) => {
     if (!file) return;
+    setErrorMessage(null);
+
     if (!file.type.startsWith("image/")) {
       setErrorMessage("يرجى اختيار صورة مصغرة صالحة (PNG أو JPG أو WebP).");
       return;
     }
-    if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+
+    if (file.size > MAX_THUMB_BYTES) {
+      setErrorMessage("حجم الصورة المصغرة أكبر من 10 MB.");
+      return;
+    }
+
     setThumbnailFile(file);
     setThumbnailPreviewUrl(URL.createObjectURL(file));
   };
@@ -117,15 +156,41 @@ export default function UploadPage() {
   };
 
   const handleCancelUpload = () => {
+    clearSimulatedTimer();
     xhrRef.current?.abort();
     xhrRef.current = null;
     setStatus("idle");
     setProgress(0);
+    setIsLocalFallback(false);
+  };
+
+  const startSimulatedFallback = () => {
+    clearSimulatedTimer();
+    setIsLocalFallback(true);
+
+    simulatedTimerRef.current = setInterval(() => {
+      if (isUnmountedRef.current) {
+        clearSimulatedTimer();
+        return;
+      }
+
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearSimulatedTimer();
+          setStatus("success");
+          setCreatedVideoId(null);
+          return 100;
+        }
+        return Math.min(100, prev + 10);
+      });
+    }, 180);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setIsLocalFallback(false);
+    setCreatedVideoId(null);
 
     if (!videoFile) {
       setErrorMessage("اختر ملف فيديو أولاً قبل بدء الرفع.");
@@ -135,6 +200,9 @@ export default function UploadPage() {
       setErrorMessage("أدخل عنواناً واضحاً للفيديو.");
       return;
     }
+
+    clearSimulatedTimer();
+    xhrRef.current?.abort();
 
     setStatus("uploading");
     setProgress(0);
@@ -147,61 +215,54 @@ export default function UploadPage() {
     formData.append("category", category);
     formData.append("visibility", visibility);
 
-    // إذا كان هناك API جاهز (/api/videos/upload) سيرسل عبر XHR مع تقدم حقيقي،
-    // وإلا نُشغّل محاكاة تقدم سلسة حتى تربط الباك إند / RustFS.
     const xhr = new XMLHttpRequest();
     xhrRef.current = xhr;
 
-    let simulatedTimer: ReturnType<typeof setInterval> | null = null;
-
-    const startSimulatedFallback = () => {
-      simulatedTimer = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= 100) {
-            if (simulatedTimer) clearInterval(simulatedTimer);
-            setStatus("success");
-            setCreatedVideoId("new-video");
-            return 100;
-          }
-          return Math.min(100, prev + 8);
-        });
-      }, 180);
-    };
-
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
+      if (event.lengthComputable && !isUnmountedRef.current) {
         const pct = Math.round((event.loaded / event.total) * 100);
         setProgress(pct);
       }
     };
 
     xhr.onload = () => {
-      if (simulatedTimer) clearInterval(simulatedTimer);
+      if (isUnmountedRef.current) return;
+
       if (xhr.status >= 200 && xhr.status < 300) {
         setProgress(100);
         setStatus("success");
         try {
           const data = JSON.parse(xhr.responseText);
-          setCreatedVideoId(data?.id ?? "new-video");
+          setCreatedVideoId(typeof data?.id === "string" ? data.id : null);
         } catch {
-          setCreatedVideoId("new-video");
+          setCreatedVideoId(null);
         }
-      } else if (xhr.status === 404) {
-        // لم يُنشأ endpoint الرفع بعد؛ نكمل بمحاكاة الرفع محلياً
+        return;
+      }
+
+      let serverError = "تعذر إتمام رفع الفيديو، حاول مرة أخرى.";
+      try {
+        const parsed = JSON.parse(xhr.responseText);
+        if (typeof parsed?.error === "string") serverError = parsed.error;
+      } catch {
+        // تجاهل خطأ تحليل JSON
+      }
+
+      if (xhr.status === 404) {
         startSimulatedFallback();
       } else {
         setStatus("error");
-        setErrorMessage("تعذر إتمام رفع الفيديو، حاول مرة أخرى.");
+        setErrorMessage(serverError);
       }
     };
 
     xhr.onerror = () => {
-      if (simulatedTimer) clearInterval(simulatedTimer);
+      if (isUnmountedRef.current) return;
       startSimulatedFallback();
     };
 
     xhr.onabort = () => {
-      if (simulatedTimer) clearInterval(simulatedTimer);
+      clearSimulatedTimer();
     };
 
     xhr.open("POST", "/api/videos/upload");
@@ -222,8 +283,7 @@ export default function UploadPage() {
           </div>
           <h1 className="mt-2 text-xl font-bold sm:text-2xl">رفع فيديو جديد</h1>
           <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
-            ارفع ملف الفيديو وحدد بياناته ليتم تجهيزه للبث عبر HLS والتخزين
-            المحلي.
+            ارفع ملف الفيديو وحدد بياناته ليتم حفظه محلياً وتجهيزه للبث عبر HLS.
           </p>
         </div>
 
@@ -253,25 +313,43 @@ export default function UploadPage() {
       )}
 
       {status === "success" && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 px-5 py-4 text-emerald-100">
+        <div
+          className={`mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4 ${
+            isLocalFallback
+              ? "border-amber-500/40 bg-amber-950/30 text-amber-100"
+              : "border-emerald-500/40 bg-emerald-950/30 text-emerald-100"
+          }`}
+        >
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+            {isLocalFallback ? (
+              <FlaskConical className="h-6 w-6 shrink-0 text-amber-400" />
+            ) : (
+              <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+            )}
             <div>
-              <p className="text-sm font-semibold">تم رفع الفيديو بنجاح!</p>
-              <p className="text-xs text-emerald-300/80">
-                الفيديو جاهز للمعاينة أو إرسال مهمة التقطيع والمعالجة.
+              <p className="text-sm font-semibold">
+                {isLocalFallback
+                  ? "اكتملت محاكاة الرفع فقط (لم يُنشر على الخادم)"
+                  : "تم حفظ الفيديو وبياناته محلياً بنجاح!"}
+              </p>
+              <p className="text-xs opacity-85">
+                {isLocalFallback
+                  ? "تعذر الوصول إلى /api/videos/upload؛ أعد المحاولة بعد التأكد من تشغيل الخادم."
+                  : createdVideoId
+                    ? `معرّف المهمة: ${createdVideoId} — جاهز لربط عامل FFmpeg / RustFS.`
+                    : "جاهز لربط عامل المعالجة."}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {createdVideoId && (
+            {!isLocalFallback && createdVideoId && (
               <button
                 type="button"
-                onClick={() => router.push(`/watch/${createdVideoId}`)}
+                onClick={() => router.push("/watch/1")}
                 className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-400"
               >
-                معاينة صفحة المشاهدة
+                معاينة مشغل HLS التجريبي
               </button>
             )}
             <button
@@ -279,6 +357,8 @@ export default function UploadPage() {
               onClick={() => {
                 setStatus("idle");
                 setProgress(0);
+                setIsLocalFallback(false);
+                setCreatedVideoId(null);
                 setVideoFile(null);
                 setVideoPreviewUrl(null);
                 setThumbnailFile(null);
@@ -286,7 +366,7 @@ export default function UploadPage() {
                 setTitle("");
                 setDescription("");
               }}
-              className="rounded-xl border border-emerald-500/30 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-emerald-200 hover:bg-zinc-800"
+              className="rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
             >
               رفع فيديو آخر
             </button>
@@ -367,7 +447,7 @@ export default function UploadPage() {
                   اسحب ملف الفيديو وأفلته هنا، أو اضغط للاختيار
                 </p>
                 <p className="mt-1 text-xs text-zinc-400">
-                  يدعم MP4 و WebM و MOV — سيتم عرض معاينة فورية قبل الرفع
+                  يدعم MP4 و WebM و MOV حتى 500 MB — معاينة فورية قبل الرفع
                 </p>
               </div>
               <span className="mt-1 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-zinc-200">
@@ -448,7 +528,6 @@ export default function UploadPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    URL.revokeObjectURL(thumbnailPreviewUrl);
                     setThumbnailPreviewUrl(null);
                     setThumbnailFile(null);
                   }}
@@ -460,8 +539,8 @@ export default function UploadPage() {
               </div>
             ) : (
               <p className="text-xs text-zinc-400">
-                اختياري: إذا لم ترفع صورة، يمكن توليد غلاف تلقائي لاحقاً أثناء
-                معالجة الفيديو.
+                اختياري (حد أقصى 10 MB): إذا لم ترفع صورة، يمكن توليد غلاف
+                تلقائي لاحقاً أثناء معالجة الفيديو.
               </p>
             )}
           </div>
